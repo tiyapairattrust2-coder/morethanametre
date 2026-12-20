@@ -1,0 +1,32 @@
+{
+  "settings": {
+    "start": "2026-12-25",
+    "days": 15,
+    "target": 600,
+    "goal": 2800,
+    "raised": 0,
+    "justgiving": "",
+    "instagram": "https://www.instagram.com/morethanametre/",
+    "tiktok": "",
+    "charity": "",
+    "charityNumber": "",
+    "charityWhat": "",
+    "show": {
+      "cumulative": true,
+      "daily": true,
+      "pace": true,
+      "diary": true,
+      "gallery": true
+    }
+  },
+  "rowers": [
+    { "name": "Trust", "target": 150, "bio": "larp larp larp sahur" },
+    { "name": "James", "target": 150, "bio": "Rowing camp over summer." },
+    { "name": "Michael", "target": 150, "bio": "100m in 11.3s. Has never touched an erg before." },
+    { "name": "Jeffrey", "target": 150, "bio": "Also never rowed before." }
+  ],
+  "cox": { "name": "Justin", "bio": "Filming, editing, socials and logistics." },
+  "log": [],
+  "updates": [],
+  "gallery": []
+}

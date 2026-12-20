@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · More Than a Metre</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+body{font-size:16px}
+.wrap{max-width:980px}
+header.top{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--hair)}
+header.top img{height:28px}
+header.top h1{font-size:20px}
+header.top .sp{margin-left:auto;display:flex;gap:10px;align-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:16px 0;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--hair)}
+.tabs button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;box-shadow:inset 0 0 0 1.5px var(--hair);color:var(--ink);font:600 14px Outfit,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.pane{padding:32px 0 140px}
+.pane[hidden]{display:none}
+h2{font-size:28px;margin-bottom:6px}
+.hint{color:var(--soft);font-size:15px;margin-bottom:24px;max-width:62ch}
+label{display:block;font:600 14px Outfit,sans-serif;margin:0 0 6px}
+input,textarea,select{width:100%;font:16px "Hanken Grotesk",sans-serif;color:var(--ink);background:light-dark(#fff,#0d1530);border:1.5px solid var(--hair);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
+.f{margin-bottom:18px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}
+@media(max-width:640px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+.card{border-top:1px solid var(--hair);padding:20px 0}
+.card h3{font-size:18px;margin-bottom:12px}
+.row4{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr) 90px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--hair)}
+.row4 b{font:600 16px Outfit,sans-serif}
+.row4 .sp{font:800 20px var(--num);color:var(--soft);text-align:right}
+@media(max-width:560px){.row4{grid-template-columns:80px minmax(0,1fr) minmax(0,1fr)}.row4 .sp{display:none}}
+.btn.sm{min-height:40px;padding:0 16px;font-size:14px}
+.btn.del{background:transparent;color:#c0392b;box-shadow:inset 0 0 0 1.5px currentColor}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.tog{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--hair);font-weight:500}
+.tog input{width:22px;height:22px;min-height:0;accent-color:var(--or)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{padding:8px 6px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:middle}
+.tbl input{min-height:40px;padding:6px 8px}
+.scroll{overflow-x:auto}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.pic img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:var(--hair)}
+.pic input{margin-top:6px;min-height:38px;padding:6px 8px;font-size:14px}
+.pic .acts{margin-top:6px}
+.drop{border:2px dashed var(--hair);border-radius:14px;padding:28px;text-align:center;color:var(--soft);margin-bottom:24px}
+.drop.on{border-color:var(--or);color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--hair);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;align-items:center;gap:14px}
+.bar .st{flex:1;font-size:15px;color:var(--soft)}
+.bar .st.ok{color:#1a8a5a}.bar .st.err{color:#c0392b}
+.login{max-width:560px;padding:64px 0}
+.login ol{padding-left:20px;color:var(--soft)}.login li{margin-bottom:6px}
+.login a{color:var(--ink)}
+.dirty::after{content:" ●";color:var(--or)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img class="lg-l" src="assets/logo.png" alt=""><img class="lg-d" src="assets/logo-dark.png" alt="">
+    <h1>Admin</h1>
+    <div class="sp"><a class="btn ghost sm" href="./" target="_blank" rel="noopener">View site</a><button class="btn ghost sm" id="out" type="button" hidden>Sign out</button></div>
+  </header>
+
+  <section class="login" id="login">
+    <h2>Sign in</h2>
+    <p class="hint">This page saves changes straight to the website’s GitHub repo. Paste a GitHub access token for the <b>morethanametre</b> repo. It’s kept only in this browser.</p>
+    <form id="loginForm">
+      <div class="f"><label for="tok">GitHub access token</label><input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>
+      <button class="btn" type="submit">Sign in</button>
+      <p class="hint" id="loginErr" style="color:#c0392b;margin-top:14px" hidden></p>
+    </form>
+    <div class="card">
+      <h3>Don’t have a token?</h3>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: new fine-grained token</a> (signed in as the repo owner).</li>
+        <li>Name it “MTAM admin”. Set expiry to 90 days.</li>
+        <li>Repository access: <b>Only select repositories → morethanametre</b>.</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+        <li>Generate, copy it, paste it above. Never post it anywhere public.</li>
+      </ol>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-t="today" aria-selected="true">Log a day</button>
+      <button role="tab" data-t="log" aria-selected="false">All days</button>
+      <button role="tab" data-t="diary" aria-selected="false">Diary</button>
+      <button role="tab" data-t="gallery" aria-selected="false">Gallery</button>
+      <button role="tab" data-t="settings" aria-selected="false">Settings</button>
+      <button role="tab" data-t="team" aria-selected="false">Team</button>
+      <button role="tab" data-t="display" aria-selected="false">Main page</button>
+    </div>
+
+    <section class="pane" id="p-today">
+      <h2>Log a day</h2>
+      <p class="hint">Enter each rower’s distance and erg time for one day. Time can be minutes (52) or minutes:seconds (52:30). Leave someone blank if they didn’t row.</p>
+      <div class="g3">
+        <div class="f"><label for="tDay">Day</label><select id="tDay"></select></div>
+        <div class="f"><label for="tRaised">Total £ raised so far</label><input id="tRaised" type="number" inputmode="decimal" min="0" step="1"></div>
+      </div>
+      <div id="tRows"></div>
+      <div class="card">
+        <h3>Diary line for this day (optional)</h3>
+        <div class="f"><label for="tTitle">Title</label><input id="tTitle" placeholder="e.g. Michael’s hands have given up"></div>
+        <div class="f"><label for="tText">Text</label><textarea id="tText" placeholder="One or two lines on how it went."></textarea></div>
+        <div class="f"><label for="tLink">Link to that day’s video (optional)</label><input id="tLink" type="url" placeholder="https://www.instagram.com/reel/…"></div>
+      </div>
+      <button class="btn" type="button" id="tApply">Save this day</button>
+    </section>
+
+    <section class="pane" id="p-log" hidden>
+      <h2>All days</h2>
+      <p class="hint">Every logged day. Edit any number to correct it. Distances in km, times in minutes or mm:ss.</p>
+      <div class="scroll"><table class="tbl" id="logTbl"></table></div>
+      <div class="acts"><button class="btn ghost sm" type="button" id="addDay">Add a day</button></div>
+    </section>
+
+    <section class="pane" id="p-diary" hidden>
+      <h2>Diary</h2>
+      <p class="hint">Short updates shown on the main page, newest first.</p>
+      <div id="diaryList"></div>
+      <div class="acts"><button class="btn ghost sm" type="button" id="addEntry">Add an entry</button></div>
+    </section>
+
+    <section class="pane" id="p-gallery" hidden>
+      <h2>Gallery</h2>
+      <p class="hint">Photos are resized and uploaded when you click Save. iPhone HEIC photos may not work in every browser. If one fails, export it as JPEG first.</p>
+      <label class="drop" id="drop" for="files">Drop photos here, or tap to choose<input id="files" type="file" accept="image/*" multiple hidden></label>
+      <div class="g2"><div class="f"><label for="gDay">Day for new photos</label><input id="gDay" type="number" min="1" inputmode="numeric" placeholder="e.g. 3"></div></div>
+      <div class="pics" id="pics"></div>
+    </section>
+
+    <section class="pane" id="p-settings" hidden>
+      <h2>Settings</h2>
+      <p class="hint">The basics of the challenge and the links on the site.</p>
+      <div class="g3">
+        <div class="f"><label for="sStart">Start date</label><input id="sStart" type="date"></div>
+        <div class="f"><label for="sDays">Number of days</label><input id="sDays" type="number" min="1"></div>
+        <div class="f"><label for="sTarget">Team target (km)</label><input id="sTarget" type="number" min="1"></div>
+        <div class="f"><label for="sGoal">Fundraising goal (£)</label><input id="sGoal" type="number" min="1"></div>
+        <div class="f"><label for="sRaised">Raised so far (£)</label><input id="sRaised" type="number" min="0"></div>
+      </div>
+      <div class="f"><label for="sJg">JustGiving link</label><input id="sJg" type="url" placeholder="Leave blank until the page is live"></div>
+      <div class="g2">
+        <div class="f"><label for="sIg">Instagram link</label><input id="sIg" type="url"></div>
+        <div class="f"><label for="sTt">TikTok link</label><input id="sTt" type="url"></div>
+      </div>
+      <div class="card"><h3>Charity (only once they’ve confirmed)</h3>
+        <div class="g2">
+          <div class="f"><label for="sCh">Charity name</label><input id="sCh"></div>
+          <div class="f"><label for="sChN">Registered charity number</label><input id="sChN"></div>
+        </div>
+        <div class="f"><label for="sChW">One line on what they do</label><input id="sChW"></div>
+      </div>
+    </section>
+
+    <section class="pane" id="p-team" hidden>
+      <h2>Team</h2>
+      <p class="hint">Names, personal targets and the one-line bios on the standings. Targets should add up to the team target.</p>
+      <div id="teamList"></div>
+      <p class="hint" id="teamSum"></p>
+    </section>
+
+    <section class="pane" id="p-display" hidden>
+      <h2>Main page</h2>
+      <p class="hint">Choose what shows on the main page. Charts appear once at least one day is logged. The pace chart needs erg times.</p>
+      <label class="tog"><input type="checkbox" data-s="cumulative"> Distance charts (team total and each rower)</label>
+      <label class="tog"><input type="checkbox" data-s="daily"> Daily distance bar chart</label>
+      <label class="tog"><input type="checkbox" data-s="pace"> Average pace chart</label>
+      <label class="tog"><input type="checkbox" data-s="diary"> Diary section</label>
+      <label class="tog"><input type="checkbox" data-s="gallery"> Photo strip</label>
+    </section>
+  </div>
+</div>
+
+<div class="bar" id="bar" hidden><div class="wrap">
+  <p class="st" id="st">No changes yet.</p>
+  <button class="btn" type="button" id="save">Save to site</button>
+</div></div>
+
+<script>
+{
+const OWNER = 'tiyapairattrust2-coder', REPO = 'morethanametre', BRANCH = 'main';
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token = '', D = null, sha = '', pending = [], dirty = false;
+
+const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} } };
+const gh = async (path, opt = {}) => {
+  const r = await fetch(API + path, { ...opt, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) } });
+  if (!r.ok) { const e = new Error((await r.json().catch(() => ({}))).message || r.statusText); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+};
+const b64 = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
+const status = (msg, cls = '') => { $('st').textContent = msg; $('st').className = 'st ' + cls; };
+const mark = () => { dirty = true; status(`Unsaved changes${pending.length ? ` (${pending.length} photo${pending.length > 1 ? 's' : ''} to upload)` : ''}.`); $('save').classList.add('dirty'); };
+const parseTime = v => { v = String(v || '').trim(); if (!v) return 0; if (v.includes(':')) { const p = v.split(':').map(Number); return p.length === 3 ? p[0] * 60 + p[1] + p[2] / 60 : p[0] + p[1] / 60; } return +v || 0; };
+const fmtTime = m => { if (!m) return ''; const s = Math.round(m * 60); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const split = (km, min) => km && min ? fmtTime(min * 60 / (km * 2) / 60) : '';
+
+// ---------- sign in ----------
+async function signIn(t) {
+  token = t;
+  try {
+    const f = await gh(`/contents/data.json?ref=${BRANCH}`);
+    sha = f.sha; D = JSON.parse(unb64(f.content));
+    D.settings.show ||= {}; D.log ||= []; D.updates ||= []; D.gallery ||= [];
+    store.set('mtam_token', t);
+    $('login').hidden = true; $('app').hidden = false; $('bar').hidden = false; $('out').hidden = false;
+    fill(); status('Loaded the latest version of the site.');
+  } catch (e) {
+    token = ''; store.set('mtam_token', '');
+    $('login').hidden = false; $('loginErr').hidden = false;
+    $('loginErr').textContent = e.status === 401 ? 'That token isn’t valid or has expired. Make a new one with the steps below.' : e.status === 404 ? 'That token can’t see the morethanametre repo. Check “Only select repositories” includes it.' : 'Couldn’t reach GitHub: ' + e.message;
+  }
+}
+$('loginForm').addEventListener('submit', e => { e.preventDefault(); const t = $('tok').value.trim(); if (t) signIn(t); });
+$('out').onclick = () => { store.set('mtam_token', ''); location.reload(); };
+const saved = store.get('mtam_token'); if (saved) signIn(saved);
+
+// ---------- tabs ----------
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.t);
+  scrollTo({ top: 0 });
+});
+
+// ---------- render ----------
+function fill() {
+  const S = D.settings;
+  // settings
+  const map = { sStart: 'start', sDays: 'days', sTarget: 'target', sGoal: 'goal', sRaised: 'raised', sJg: 'justgiving', sIg: 'instagram', sTt: 'tiktok', sCh: 'charity', sChN: 'charityNumber', sChW: 'charityWhat' };
+  for (const [id, k] of Object.entries(map)) { const el = $(id); el.value = S[k] ?? ''; el.oninput = () => { S[k] = el.type === 'number' ? (+el.value || 0) : el.value.trim(); if (k === 'raised') $('tRaised').value = el.value; if (k === 'days') fillToday(); mark(); }; }
+  document.querySelectorAll('[data-s]').forEach(c => { c.checked = S.show[c.dataset.s] !== false; c.onchange = () => { S.show[c.dataset.s] = c.checked; mark(); }; });
+  fillTeam(); fillToday(); fillLog(); fillDiary(); fillPics();
+}
+
+function fillTeam() {
+  const sum = () => { const t = D.rowers.reduce((a, r) => a + (+r.target || 0), 0); $('teamSum').textContent = `Targets add up to ${t}km${t === D.settings.target ? '.' : `. The team target is ${D.settings.target}km.`}`; };
+  $('teamList').innerHTML = D.rowers.map((r, i) => `<div class="card"><h3>Rower ${i + 1}</h3><div class="g3"><div class="f"><label>Name</label><input data-r="${i}" data-k="name" value="${esc(r.name)}"></div><div class="f"><label>Target (km)</label><input data-r="${i}" data-k="target" type="number" min="0" value="${esc(r.target)}"></div></div><div class="f"><label>Bio</label><input data-r="${i}" data-k="bio" value="${esc(r.bio)}"></div></div>`).join('')
+    + `<div class="card"><h3>Behind the camera</h3><div class="g2"><div class="f"><label>Name</label><input data-c="name" value="${esc(D.cox.name)}"></div><div class="f"><label>Bio</label><input data-c="bio" value="${esc(D.cox.bio)}"></div></div></div>`;
+  $('teamList').querySelectorAll('input').forEach(el => el.oninput = () => {
+    if (el.dataset.c) D.cox[el.dataset.c] = el.value; else D.rowers[el.dataset.r][el.dataset.k] = el.dataset.k === 'target' ? (+el.value || 0) : el.value;
+    sum(); mark();
+  });
+  sum();
+}
+
+function fillToday() {
+  const S = D.settings, sel = $('tDay'), next = Math.min(S.days, (D.log.reduce((a, d) => Math.max(a, d.day), 0)) + 1);
+  sel.innerHTML = Array.from({ length: S.days }, (_, i) => { const d = i + 1, has = D.log.some(x => x.day === d); return `<option value="${d}"${d === next ? ' selected' : ''}>Day ${d}${dateOf(d)}${has ? ' (logged)' : ''}</option>`; }).join('');
+  $('tRaised').value = S.raised || '';
+  loadDay();
+}
+const dateOf = d => { const s = D.settings.start; if (!s) return ''; const [y, m, dd] = s.split('-').map(Number); return ', ' + new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(y, m - 1, dd + d - 1)); };
+function loadDay() {
+  const d = +$('tDay').value, e = D.log.find(x => x.day === d) || { km: [], min: [] }, u = D.updates.find(x => x.day === d) || {};
+  $('tRows').innerHTML = D.rowers.map((r, i) => `<div class="row4"><b>${esc(r.name)}</b><input data-i="${i}" data-k="km" type="number" inputmode="decimal" step="0.01" min="0" placeholder="km" value="${e.km?.[i] || ''}" aria-label="${esc(r.name)} km"><input data-i="${i}" data-k="min" inputmode="numeric" placeholder="mm:ss" value="${fmtTime(e.min?.[i])}" aria-label="${esc(r.name)} time"><span class="sp" id="sp${i}">${split(e.km?.[i], e.min?.[i])}</span></div>`).join('');
+  $('tRows').querySelectorAll('input').forEach(el => el.oninput = () => { const i = el.dataset.i, km = +$('tRows').querySelector(`[data-i="${i}"][data-k="km"]`).value, mn = parseTime($('tRows').querySelector(`[data-i="${i}"][data-k="min"]`).value); $('sp' + i).textContent = split(km, mn) ? split(km, mn) + '/500m' : ''; });
+  $('tTitle').value = u.title || ''; $('tText').value = u.text || ''; $('tLink').value = u.link || '';
+}
+$('tDay').onchange = loadDay;
+$('tApply').onclick = () => {
+  const d = +$('tDay').value;
+  const km = D.rowers.map((_, i) => +$('tRows').querySelector(`[data-i="${i}"][data-k="km"]`).value || 0);
+  const min = D.rowers.map((_, i) => +parseTime($('tRows').querySelector(`[data-i="${i}"][data-k="min"]`).value).toFixed(2));
+  if (!km.some(Boolean)) { status('Enter at least one distance first.', 'err'); return; }
+  const ex = D.log.find(x => x.day === d); if (ex) Object.assign(ex, { km, min }); else D.log.push({ day: d, km, min });
+  D.log.sort((a, b) => a.day - b.day);
+  const raised = $('tRaised').value; if (raised !== '') { D.settings.raised = +raised; $('sRaised').value = raised; }
+  const t = $('tTitle').value.trim(), x = $('tText').value.trim(), l = $('tLink').value.trim();
+  const ue = D.updates.find(u => u.day === d);
+  if (t || x) { if (ue) Object.assign(ue, { title: t, text: x, link: l }); else D.updates.push({ day: d, title: t, text: x, link: l }); }
+  mark(); fillLog(); fillDiary(); fillToday();
+  $('save').click();
+};
+
+function fillLog() {
+  const R = D.rowers;
+  $('logTbl').innerHTML = `<thead><tr><th>Day</th>${R.map(r => `<th>${esc(r.name)}<br><small>km · time</small></th>`).join('')}<th>Team km</th><th></th></tr></thead><tbody>` +
+    D.log.map((e, j) => `<tr><td><input data-j="${j}" data-k="day" type="number" min="1" value="${e.day}" style="width:64px"></td>${R.map((_, i) => `<td style="min-width:150px"><div style="display:flex;gap:6px"><input data-j="${j}" data-i="${i}" data-k="km" type="number" step="0.01" min="0" value="${e.km?.[i] || ''}" aria-label="km"><input data-j="${j}" data-i="${i}" data-k="min" value="${fmtTime(e.min?.[i])}" aria-label="time"></div></td>`).join('')}<td><b>${(e.km || []).reduce((a, b) => a + (+b || 0), 0).toFixed(1)}</b></td><td><button class="btn del sm" type="button" data-del="${j}">Delete</button></td></tr>`).join('') + '</tbody>';
+  $('logTbl').querySelectorAll('input').forEach(el => el.onchange = () => {
+    const e = D.log[el.dataset.j];
+    if (el.dataset.k === 'day') e.day = +el.value || e.day;
+    else { e[el.dataset.k] ||= []; e[el.dataset.k][el.dataset.i] = el.dataset.k === 'km' ? (+el.value || 0) : +parseTime(el.value).toFixed(2); }
+    D.log.sort((a, b) => a.day - b.day); mark(); fillLog(); fillToday();
+  });
+  $('logTbl').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const e = D.log[b.dataset.del]; if (confirmInline(b, `Delete Day ${e.day}?`)) { D.log.splice(b.dataset.del, 1); mark(); fillLog(); fillToday(); } });
+}
+$('addDay').onclick = () => { const d = D.log.reduce((a, x) => Math.max(a, x.day), 0) + 1; D.log.push({ day: d, km: D.rowers.map(() => 0), min: D.rowers.map(() => 0) }); mark(); fillLog(); fillToday(); };
+
+// two-tap confirm instead of a dialog
+function confirmInline(btn, msg) { if (btn.dataset.armed) return true; btn.dataset.armed = 1; const t = btn.textContent; btn.textContent = 'Tap again to delete'; setTimeout(() => { delete btn.dataset.armed; btn.textContent = t; }, 3000); status(msg); return false; }
+
+function fillDiary() {
+  const list = D.updates.map((u, k) => ({ u, k })).sort((a, b) => b.u.day - a.u.day);
+  $('diaryList').innerHTML = list.length ? list.map(({ u, k }) => `<div class="card"><div class="g3"><div class="f"><label>Day</label><input data-k="${k}" data-f="day" type="number" min="1" value="${esc(u.day)}"></div></div><div class="f"><label>Title</label><input data-k="${k}" data-f="title" value="${esc(u.title)}"></div><div class="f"><label>Text</label><textarea data-k="${k}" data-f="text">${esc(u.text)}</textarea></div><div class="f"><label>Video link (optional)</label><input data-k="${k}" data-f="link" type="url" value="${esc(u.link)}"></div><button class="btn del sm" type="button" data-del="${k}">Delete entry</button></div>`).join('') : '<p class="hint">No entries yet.</p>';
+  $('diaryList').querySelectorAll('input,textarea').forEach(el => el.oninput = () => { D.updates[el.dataset.k][el.dataset.f] = el.dataset.f === 'day' ? (+el.value || 1) : el.value; mark(); });
+  $('diaryList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirmInline(b, 'Delete this diary entry?')) { D.updates.splice(b.dataset.del, 1); mark(); fillDiary(); } });
+}
+$('addEntry').onclick = () => { D.updates.push({ day: Math.max(1, D.log.length), title: '', text: '', link: '' }); mark(); fillDiary(); };
+
+// ---------- gallery ----------
+function fillPics() {
+  const all = [...pending.map(p => ({ ...p.item, preview: p.url, pend: true })), ...D.gallery.slice().reverse()];
+  $('pics').innerHTML = all.length ? all.map(g => `<div class="pic"><img src="${esc(g.preview || g.src)}" alt=""><input data-id="${esc(g.id)}" data-f="caption" placeholder="Caption" value="${esc(g.caption)}"><input data-id="${esc(g.id)}" data-f="day" type="number" min="1" placeholder="Day" value="${esc(g.day)}"><div class="acts"><button class="btn del sm" type="button" data-del="${esc(g.id)}">${g.pend ? 'Remove' : 'Delete'}</button></div></div>`).join('') : '<p class="hint">No photos yet.</p>';
+  const find = id => pending.find(p => p.item.id === id)?.item || D.gallery.find(g => g.id === id);
+  $('pics').querySelectorAll('input').forEach(el => el.oninput = () => { const g = find(el.dataset.id); g[el.dataset.f] = el.dataset.f === 'day' ? (+el.value || '') : el.value; mark(); });
+  $('pics').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    if (!confirmInline(b, 'Remove this photo from the site?')) return;
+    const id = b.dataset.del; pending = pending.filter(p => p.item.id !== id); D.gallery = D.gallery.filter(g => g.id !== id); mark(); fillPics();
+  });
+}
+async function addFiles(files) {
+  const day = +$('gDay').value || '';
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) continue;
+    try {
+      const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+      const sc = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      pending.push({ blob, url: URL.createObjectURL(blob), item: { id, src: `images/${id}.jpg`, caption: '', day, w: c.width, h: c.height } });
+    } catch { status(`Couldn’t read ${f.name}. Try exporting it as a JPEG.`, 'err'); }
+  }
+  mark(); fillPics();
+}
+$('files').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+const dz = $('drop');
+['dragenter', 'dragover'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add('on'); }));
+['dragleave', 'drop'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove('on'); }));
+dz.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+
+// ---------- save ----------
+$('save').onclick = async () => {
+  if (!dirty) { status('Nothing to save.'); return; }
+  $('save').disabled = true;
+  try {
+    for (let k = 0; k < pending.length; k++) {
+      const p = pending[k];
+      status(`Uploading photo ${k + 1} of ${pending.length}…`);
+      const buf = new Uint8Array(await p.blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      await gh(`/contents/${p.item.src}`, { method: 'PUT', body: JSON.stringify({ message: `Add photo ${p.item.id}`, content: btoa(s), branch: BRANCH }) });
+      D.gallery.push(p.item);
+    }
+    pending = [];
+    status('Saving…');
+    const res = await gh('/contents/data.json', { method: 'PUT', body: JSON.stringify({ message: 'Update site data from admin', content: b64(JSON.stringify(D, null, 2) + '\n'), sha, branch: BRANCH }) });
+    sha = res.content.sha; dirty = false; $('save').classList.remove('dirty');
+    status('Saved. The live site updates in about 30 seconds.', 'ok'); fillPics();
+  } catch (e) {
+    status(e.status === 409 ? 'Someone else saved in the meantime. Copy anything you typed, then refresh this page and redo it.' : e.status === 401 ? 'Your token has expired. Sign out and sign in with a new one.' : 'Save failed: ' + e.message, 'err');
+  } finally { $('save').disabled = false; }
+};
+addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+}
+</script>
+</body>
+</html>
