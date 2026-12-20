@@ -193,6 +193,28 @@
 </div></section>
 
 <style>
+.ms{border-top:1px solid var(--hair)}
+.ms .head p{max-width:50ch}
+.mlist{list-style:none;margin:0;padding:0}
+.mi{display:grid;grid-template-columns:minmax(120px,180px) minmax(0,1fr) auto;gap:8px 32px;align-items:center;padding:26px 0;border-top:1px solid var(--hair)}
+.mi:last-child{border-bottom:1px solid var(--hair)}
+.mi .amt{font:800 clamp(40px,5vw,56px)/1 var(--num);color:var(--soft);font-variant-numeric:tabular-nums}
+.mi h3{font-size:clamp(20px,2.2vw,24px)}
+.mi .sub{font-size:14px;color:var(--soft);margin-top:6px}
+.mi .trk{height:6px;border-radius:99px;background:color-mix(in srgb,var(--soft) 22%,transparent);margin-top:12px;overflow:hidden;max-width:420px}
+.mi .trk i{display:block;height:100%;background:var(--or);border-radius:99px;transform-origin:left}
+.mi .tag{font:600 14px Outfit,sans-serif;padding:6px 14px;border-radius:999px;white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--hair);color:var(--soft)}
+.mi.next .amt{color:var(--ink)}.mi.next .tag{color:var(--or);box-shadow:inset 0 0 0 1.5px var(--or)}
+.mi.un .amt{color:var(--or)}.mi.un .tag{background:var(--or);color:#fff;box-shadow:none}
+.mi .tag a{color:inherit}
+@media(max-width:700px){.mi{grid-template-columns:minmax(0,1fr) auto}.mi .amt{grid-column:1}.mi .body{grid-column:1/-1;grid-row:2}.mi .tag{grid-column:2;grid-row:1}}
+</style>
+<section class="ms" id="milestones" hidden><div class="wrap">
+  <div class="head"><h2>Milestones</h2><p>Every time the total passes one of these, we have to do it on camera. Help us unlock the next one.</p></div>
+  <ol class="mlist" id="mlist"></ol>
+</div></section>
+
+<style>
 .slogan{background:var(--blue);color:var(--cream);padding:clamp(48px,7vw,96px) 0 clamp(56px,8vw,112px);overflow:hidden}
 .slogan .wrap{position:relative}
 .slogan .mark{font:800 clamp(18px,2vw,26px)/1 Outfit,sans-serif;letter-spacing:-.02em;display:inline-flex;align-items:flex-end;gap:.15em}

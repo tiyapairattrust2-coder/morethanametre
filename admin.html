@@ -97,6 +97,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
       <button role="tab" data-t="log" aria-selected="false">All days</button>
       <button role="tab" data-t="diary" aria-selected="false">Diary</button>
       <button role="tab" data-t="gallery" aria-selected="false">Gallery</button>
+      <button role="tab" data-t="ms" aria-selected="false">Milestones</button>
       <button role="tab" data-t="settings" aria-selected="false">Settings</button>
       <button role="tab" data-t="team" aria-selected="false">Team</button>
       <button role="tab" data-t="display" aria-selected="false">Main page</button>
@@ -141,6 +142,13 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
       <div class="pics" id="pics"></div>
     </section>
 
+    <section class="pane" id="p-ms" hidden>
+      <h2>Milestones</h2>
+      <p class="hint">Fundraising goals that unlock a challenge, e.g. £500: Justin rows 5k. They unlock on the site automatically when “Raised so far” passes the amount. Tick “Done” once you’ve posted the video.</p>
+      <div id="msList"></div>
+      <div class="acts"><button class="btn ghost sm" type="button" id="addMs">Add a milestone</button></div>
+    </section>
+
     <section class="pane" id="p-settings" hidden>
       <h2>Settings</h2>
       <p class="hint">The basics of the challenge and the links on the site.</p>
@@ -180,6 +188,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
       <label class="tog"><input type="checkbox" data-s="pace"> Average pace chart</label>
       <label class="tog"><input type="checkbox" data-s="diary"> Diary section</label>
       <label class="tog"><input type="checkbox" data-s="gallery"> Photo strip</label>
+      <label class="tog"><input type="checkbox" data-s="milestones"> Milestones</label>
     </section>
   </div>
 </div>
@@ -217,7 +226,7 @@ async function signIn(t) {
   try {
     const f = await gh(`/contents/data.json?ref=${BRANCH}`);
     sha = f.sha; D = JSON.parse(unb64(f.content));
-    D.settings.show ||= {}; D.log ||= []; D.updates ||= []; D.gallery ||= [];
+    D.settings.show ||= {}; D.log ||= []; D.updates ||= []; D.gallery ||= []; D.milestones ||= [];
     store.set('mtam_token', t);
     $('login').hidden = true; $('app').hidden = false; $('bar').hidden = false; $('out').hidden = false;
     fill(); status('Loaded the latest version of the site.');
@@ -246,7 +255,7 @@ function fill() {
   const map = { sStart: 'start', sDays: 'days', sTarget: 'target', sGoal: 'goal', sRaised: 'raised', sJg: 'justgiving', sIg: 'instagram', sTt: 'tiktok', sCh: 'charity', sChN: 'charityNumber', sChW: 'charityWhat' };
   for (const [id, k] of Object.entries(map)) { const el = $(id); el.value = S[k] ?? ''; el.oninput = () => { S[k] = el.type === 'number' ? (+el.value || 0) : el.value.trim(); if (k === 'raised') $('tRaised').value = el.value; if (k === 'days') fillToday(); mark(); }; }
   document.querySelectorAll('[data-s]').forEach(c => { c.checked = S.show[c.dataset.s] !== false; c.onchange = () => { S.show[c.dataset.s] = c.checked; mark(); }; });
-  fillTeam(); fillToday(); fillLog(); fillDiary(); fillPics();
+  fillTeam(); fillToday(); fillLog(); fillDiary(); fillPics(); fillMs();
 }
 
 function fillTeam() {
@@ -313,6 +322,15 @@ function fillDiary() {
   $('diaryList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirmInline(b, 'Delete this diary entry?')) { D.updates.splice(b.dataset.del, 1); mark(); fillDiary(); } });
 }
 $('addEntry').onclick = () => { D.updates.push({ day: Math.max(1, D.log.length), title: '', text: '', link: '' }); mark(); fillDiary(); };
+
+// ---------- milestones ----------
+function fillMs() {
+  const list = D.milestones.map((m, k) => ({ m, k })).sort((a, b) => a.m.amount - b.m.amount);
+  $('msList').innerHTML = list.length ? list.map(({ m, k }) => `<div class="card"><div class="g3"><div class="f"><label>Amount (£)</label><input data-k="${k}" data-f="amount" type="number" min="1" value="${esc(m.amount)}"></div></div><div class="f"><label>What happens</label><input data-k="${k}" data-f="text" value="${esc(m.text)}" placeholder="e.g. Justin rows 5k"></div><div class="f"><label>Video link once it’s done (optional)</label><input data-k="${k}" data-f="link" type="url" value="${esc(m.link)}"></div><label class="tog" style="border:0;padding-top:0"><input type="checkbox" data-k="${k}" data-f="done"${m.done ? ' checked' : ''}> Done</label><button class="btn del sm" type="button" data-del="${k}">Delete milestone</button></div>`).join('') : '<p class="hint">No milestones yet.</p>';
+  $('msList').querySelectorAll('input').forEach(el => el.oninput = el.onchange = () => { const m = D.milestones[el.dataset.k], f = el.dataset.f; m[f] = f === 'done' ? el.checked : f === 'amount' ? (+el.value || 0) : el.value; mark(); });
+  $('msList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirmInline(b, 'Delete this milestone?')) { D.milestones.splice(b.dataset.del, 1); mark(); fillMs(); } });
+}
+$('addMs').onclick = () => { const top = D.milestones.reduce((a, m) => Math.max(a, m.amount), 0); D.milestones.push({ amount: top + 500, text: '', done: false, link: '' }); mark(); fillMs(); };
 
 // ---------- gallery ----------
 function fillPics() {

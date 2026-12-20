@@ -16,17 +16,45 @@
       "daily": true,
       "pace": true,
       "diary": true,
-      "gallery": true
+      "gallery": true,
+      "milestones": true
     }
   },
   "rowers": [
-    { "name": "Trust", "target": 150, "bio": "larp larp larp sahur" },
-    { "name": "James", "target": 150, "bio": "Rowing camp over summer." },
-    { "name": "Michael", "target": 150, "bio": "100m in 11.3s. Has never touched an erg before." },
-    { "name": "Jeffrey", "target": 150, "bio": "Also never rowed before." }
+    {
+      "name": "Trust",
+      "target": 150,
+      "bio": "larp larp larp sahur"
+    },
+    {
+      "name": "James",
+      "target": 150,
+      "bio": "Rowing camp over summer."
+    },
+    {
+      "name": "Michael",
+      "target": 150,
+      "bio": "100m in 11.3s. Has never touched an erg before."
+    },
+    {
+      "name": "Jeffrey",
+      "target": 150,
+      "bio": "Also never rowed before."
+    }
   ],
-  "cox": { "name": "Justin", "bio": "Filming, editing, socials and logistics." },
+  "cox": {
+    "name": "Justin",
+    "bio": "Filming, editing, socials and logistics."
+  },
   "log": [],
   "updates": [],
-  "gallery": []
+  "gallery": [],
+  "milestones": [
+    {
+      "amount": 500,
+      "text": "Justin rows 5k. Cox don't row… unless you pay.",
+      "done": false,
+      "link": ""
+    }
+  ]
 }

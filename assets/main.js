@@ -135,6 +135,19 @@ function render(D) {
     $('rail').innerHTML = gal.slice(0, 10).map(g => `<a href="gallery.html#${esc(g.id)}"><img src="${esc(g.src)}" alt="${esc(g.caption)}" loading="lazy"><p>${g.day ? `Day ${esc(g.day)}. ` : ''}${esc(g.caption)}</p></a>`).join('');
   } else document.querySelector('nav a[href="gallery.html"]')?.toggleAttribute('hidden', !gal.length);
 
+  // Milestones
+  const ms = (D.milestones || []).slice().sort((a, b) => a.amount - b.amount);
+  if (ms.length && show.milestones !== false) {
+    $('milestones').hidden = false;
+    const nextI = ms.findIndex(m => S.raised < m.amount);
+    $('mlist').innerHTML = ms.map((m, k) => {
+      const un = S.raised >= m.amount, nx = k === nextI, prev = k ? ms[k - 1].amount : 0;
+      const frac = nx ? Math.max(0, Math.min(1, (S.raised - prev) / (m.amount - prev))) : 0;
+      const tag = un ? (m.done ? (m.link ? `<a href="${esc(m.link)}" target="_blank" rel="noopener">Done. Watch</a>` : 'Done') : 'Unlocked') : nx ? `${gbp(m.amount - S.raised)} to go` : 'Locked';
+      return `<li class="mi${un ? ' un' : ''}${nx ? ' next' : ''}"><div class="amt">${gbp(m.amount)}</div><div class="body"><h3>${esc(m.text)}</h3>${nx ? `<div class="trk"><i style="transform:scaleX(${frac})"></i></div>` : ''}${un && !m.done ? '<p class="sub">Coming soon on our Instagram.</p>' : ''}</div><span class="tag">${tag}</span></li>`;
+    }).join('');
+  }
+
   // Help: give, share, follow
   $('mHead').textContent = `${gbp(S.raised)} raised of ${gbp(S.goal)}`;
   if (S.raised >= S.goal) $('mNote').textContent = 'We hit the target. Thank you. Anything extra still goes straight to the charity.';
@@ -227,7 +240,7 @@ function barChart(svg, o) {
 
 // ---------- scroll ----------
 function reveal() {
-  const els = [...document.querySelectorAll('.rv, .chart-blk, main section:not([hidden]) .head, .row, .way, .facts li, .slogan .big, .hl, .about .txt, .stats > div')];
+  const els = [...document.querySelectorAll('.rv, .chart-blk, main section:not([hidden]) .head, .row, .mi, .way, .facts li, .slogan .big, .hl, .about .txt, .stats > div')];
   if (reduce || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
   els.forEach((e, i) => { e.classList.add('rv'); if (e.getBoundingClientRect().top < innerHeight * .9) e.classList.add('in'); else if (e.matches('.row, .way, .facts li, .stats > div, .hl')) e.style.transitionDelay = (i % 4) * 70 + 'ms'; });
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
