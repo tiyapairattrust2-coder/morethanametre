@@ -98,6 +98,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
       <button role="tab" data-t="diary" aria-selected="false">Diary</button>
       <button role="tab" data-t="gallery" aria-selected="false">Gallery</button>
       <button role="tab" data-t="ms" aria-selected="false">Milestones</button>
+      <button role="tab" data-t="ch" aria-selected="false">Challenges</button>
       <button role="tab" data-t="settings" aria-selected="false">Settings</button>
       <button role="tab" data-t="team" aria-selected="false">Team</button>
       <button role="tab" data-t="display" aria-selected="false">Main page</button>
@@ -149,6 +150,15 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
       <div class="acts"><button class="btn ghost sm" type="button" id="addMs">Add a milestone</button></div>
     </section>
 
+    <section class="pane" id="p-ch" hidden>
+      <h2>Challenges</h2>
+      <p class="hint">Log each challenge a donor asks for, then tick Done and add the video link once it’s posted. Only put a donor’s name if they’re happy for it to be shown. Otherwise leave it blank and it shows as anonymous.</p>
+      <div id="chLogA"></div>
+      <div class="acts"><button class="btn ghost sm" type="button" id="addCh">Log a challenge request</button></div>
+      <div class="card" style="margin-top:40px"><h3>Price list</h3><p class="hint">What people can pay for. Shown on the main page in price order.</p><div id="chMenuA"></div>
+      <div class="acts"><button class="btn ghost sm" type="button" id="addMenu">Add a price</button></div></div>
+    </section>
+
     <section class="pane" id="p-settings" hidden>
       <h2>Settings</h2>
       <p class="hint">The basics of the challenge and the links on the site.</p>
@@ -189,6 +199,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
       <label class="tog"><input type="checkbox" data-s="diary"> Diary section</label>
       <label class="tog"><input type="checkbox" data-s="gallery"> Photo strip</label>
       <label class="tog"><input type="checkbox" data-s="milestones"> Milestones</label>
+      <label class="tog"><input type="checkbox" data-s="challenges"> Challenges</label>
     </section>
   </div>
 </div>
@@ -226,7 +237,7 @@ async function signIn(t) {
   try {
     const f = await gh(`/contents/data.json?ref=${BRANCH}`);
     sha = f.sha; D = JSON.parse(unb64(f.content));
-    D.settings.show ||= {}; D.log ||= []; D.updates ||= []; D.gallery ||= []; D.milestones ||= [];
+    D.settings.show ||= {}; D.log ||= []; D.updates ||= []; D.gallery ||= []; D.milestones ||= []; D.challenges ||= {}; D.challenges.menu ||= []; D.challenges.log ||= [];
     store.set('mtam_token', t);
     $('login').hidden = true; $('app').hidden = false; $('bar').hidden = false; $('out').hidden = false;
     fill(); status('Loaded the latest version of the site.');
@@ -255,7 +266,7 @@ function fill() {
   const map = { sStart: 'start', sDays: 'days', sTarget: 'target', sGoal: 'goal', sRaised: 'raised', sJg: 'justgiving', sIg: 'instagram', sTt: 'tiktok', sCh: 'charity', sChN: 'charityNumber', sChW: 'charityWhat' };
   for (const [id, k] of Object.entries(map)) { const el = $(id); el.value = S[k] ?? ''; el.oninput = () => { S[k] = el.type === 'number' ? (+el.value || 0) : el.value.trim(); if (k === 'raised') $('tRaised').value = el.value; if (k === 'days') fillToday(); mark(); }; }
   document.querySelectorAll('[data-s]').forEach(c => { c.checked = S.show[c.dataset.s] !== false; c.onchange = () => { S.show[c.dataset.s] = c.checked; mark(); }; });
-  fillTeam(); fillToday(); fillLog(); fillDiary(); fillPics(); fillMs();
+  fillTeam(); fillToday(); fillLog(); fillDiary(); fillPics(); fillMs(); fillCh();
 }
 
 function fillTeam() {
@@ -331,6 +342,20 @@ function fillMs() {
   $('msList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirmInline(b, 'Delete this milestone?')) { D.milestones.splice(b.dataset.del, 1); mark(); fillMs(); } });
 }
 $('addMs').onclick = () => { const top = D.milestones.reduce((a, m) => Math.max(a, m.amount), 0); D.milestones.push({ amount: top + 500, text: '', done: false, link: '' }); mark(); fillMs(); };
+
+// ---------- challenges ----------
+function fillCh() {
+  const C = D.challenges;
+  const rows = C.log.map((c, k) => ({ c, k })).reverse();
+  $('chLogA').innerHTML = rows.length ? rows.map(({ c, k }) => `<div class="card"><div class="f"><label>Challenge</label><input data-k="${k}" data-f="what" value="${esc(c.what)}" placeholder="e.g. Michael rows in a Santa suit"></div><div class="g3"><div class="f"><label>Requested by (optional)</label><input data-k="${k}" data-f="from" value="${esc(c.from)}" placeholder="First name"></div><div class="f"><label>Who does it</label><select data-k="${k}" data-f="who"><option value="">Choose</option>${[...D.rowers.map(r => r.name), D.cox.name].map(n => `<option${n === c.who ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div><div class="f"><label>Amount (£)</label><input data-k="${k}" data-f="amount" type="number" min="0" value="${esc(c.amount)}"></div></div><div class="f"><label>Video link once done (optional)</label><input data-k="${k}" data-f="link" type="url" value="${esc(c.link)}"></div><label class="tog" style="border:0;padding-top:0"><input type="checkbox" data-k="${k}" data-f="done"${c.done ? ' checked' : ''}> Done</label><button class="btn del sm" type="button" data-del="${k}">Delete</button></div>`).join('') : '<p class="hint">No requests yet.</p>';
+  $('chLogA').querySelectorAll('input,select').forEach(el => el.oninput = el.onchange = () => { const c = C.log[el.dataset.k], f = el.dataset.f; c[f] = f === 'done' ? el.checked : f === 'amount' ? (+el.value || 0) : el.value; mark(); });
+  $('chLogA').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirmInline(b, 'Delete this challenge?')) { C.log.splice(b.dataset.del, 1); mark(); fillCh(); } });
+  $('chMenuA').innerHTML = C.menu.map((m, k) => `<div class="card"><div class="g3"><div class="f"><label>Price (£)</label><input data-m="${k}" data-f="price" type="number" min="1" value="${esc(m.price)}"></div><div class="f" style="grid-column:span 2"><label>Name</label><input data-m="${k}" data-f="title" value="${esc(m.title)}"></div></div><div class="f"><label>Description</label><input data-m="${k}" data-f="text" value="${esc(m.text)}"></div><button class="btn del sm" type="button" data-mdel="${k}">Remove</button></div>`).join('');
+  $('chMenuA').querySelectorAll('input').forEach(el => el.oninput = () => { const m = C.menu[el.dataset.m]; m[el.dataset.f] = el.dataset.f === 'price' ? (+el.value || 0) : el.value; mark(); });
+  $('chMenuA').querySelectorAll('[data-mdel]').forEach(b => b.onclick = () => { if (confirmInline(b, 'Remove this price?')) { C.menu.splice(b.dataset.mdel, 1); mark(); fillCh(); } });
+}
+$('addCh').onclick = () => { D.challenges.log.push({ what: '', from: '', who: '', amount: '', done: false, link: '' }); mark(); fillCh(); };
+$('addMenu').onclick = () => { D.challenges.menu.push({ price: 0, title: '', text: '' }); mark(); fillCh(); };
 
 // ---------- gallery ----------
 function fillPics() {

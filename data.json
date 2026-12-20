@@ -17,7 +17,8 @@
       "pace": true,
       "diary": true,
       "gallery": true,
-      "milestones": true
+      "milestones": true,
+      "challenges": true
     }
   },
   "rowers": [
@@ -56,5 +57,45 @@
       "done": false,
       "link": ""
     }
-  ]
+  ],
+  "challenges": {
+    "menu": [
+      {
+        "price": 5,
+        "title": "Pick the song",
+        "text": "Choose the track for our next timelapse video."
+      },
+      {
+        "price": 10,
+        "title": "Shout-out",
+        "text": "One of us says your name and a (clean) message on camera, mid-row."
+      },
+      {
+        "price": 15,
+        "title": "Ask us anything",
+        "text": "Send a question. We answer it on camera while rowing at full pace."
+      },
+      {
+        "price": 20,
+        "title": "Dress us",
+        "text": "Choose what one of the four rowers wears for a session. Within reason."
+      },
+      {
+        "price": 25,
+        "title": "Name the erg",
+        "text": "Name one of our rowing machines. We have to call it that for the rest of the challenge."
+      },
+      {
+        "price": 30,
+        "title": "Sprint on call",
+        "text": "Pick a rower. They do a 500m all-out sprint on camera."
+      },
+      {
+        "price": 50,
+        "title": "Head to head",
+        "text": "Pick any two rowers. They race 500m against each other."
+      }
+    ],
+    "log": []
+  }
 }

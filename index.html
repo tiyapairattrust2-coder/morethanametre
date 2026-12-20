@@ -25,7 +25,7 @@
 <div class="demo" id="demo" hidden>Sample numbers for preview only.</div>
 <nav aria-label="Main"><div class="wrap">
   <a href="#top" aria-label="More Than a Metre, back to top"><img class="lg-l" src="assets/logo.png" alt="" width="47" height="30"><img class="lg-d" src="assets/logo-dark.png" alt="" width="47" height="30"></a>
-  <div class="links"><a href="#standings">Standings</a><a href="#stats">Stats</a><a href="#diary">Diary</a><a href="gallery.html">Gallery</a><a href="#about">About</a></div>
+  <div class="links"><a href="#standings">Standings</a><a href="#stats">Stats</a><a href="#challenges">Challenges</a><a href="#diary">Diary</a><a href="gallery.html">Gallery</a><a href="#about">About</a></div>
   <a class="talk" href="#support">Need to talk?</a>
   <a class="btn navd" href="#help">Donate</a>
 </div><div class="progress" id="prog" aria-hidden="true"></div></nav>
@@ -212,6 +212,36 @@
 <section class="ms" id="milestones" hidden><div class="wrap">
   <div class="head"><h2>Milestones</h2><p>Every time the total passes one of these, we have to do it on camera. Help us unlock the next one.</p></div>
   <ol class="mlist" id="mlist"></ol>
+</div></section>
+
+<style>
+.ch{border-top:1px solid var(--hair)}
+.ch .head p{max-width:52ch}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:0 48px}
+.item{display:grid;grid-template-columns:88px minmax(0,1fr);gap:4px 20px;padding:24px 0;border-top:1px solid var(--hair)}
+.item .pr{font:800 44px/1 var(--num);color:var(--or);font-variant-numeric:tabular-nums}
+.item h3{font-size:21px}.item p{font-size:15px;color:var(--soft);margin-top:4px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:48px;padding-top:28px;border-top:2px solid var(--ink)}
+.how b{display:block;font:600 17px Outfit,sans-serif;margin-bottom:4px}.how p{font-size:15px;color:var(--soft)}
+.rules{margin-top:28px;font-size:14px;color:var(--soft);max-width:80ch}
+.done-h{font-size:22px;margin:56px 0 8px}
+.dl{list-style:none;margin:0;padding:0}
+.dl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:16px 0;border-top:1px solid var(--hair);align-items:baseline}
+.dl b{font-weight:600}.dl span{font-size:14px;color:var(--soft)}
+.dl .st{font:600 13px Outfit,sans-serif;padding:4px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--hair);color:var(--soft);white-space:nowrap}
+.dl .st.d{background:var(--or);color:#fff;box-shadow:none}.dl .st a{color:inherit}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr);gap:20px}}
+</style>
+<section class="ch" id="challenges" hidden><div class="wrap">
+  <div class="head"><h2>Challenges</h2><p>Donate, tell us what to do, and we do it on camera. Your money goes to the charity either way.</p></div>
+  <div class="menu" id="menu"></div>
+  <div class="how">
+    <div><b>1. Donate</b><p id="chHow1">Give the amount on JustGiving.</p></div>
+    <div><b>2. Tell us the challenge</b><p>Write it in your JustGiving message, e.g. “£20: Michael rows in a Santa suit”.</p></div>
+    <div><b>3. Watch it happen</b><p>We do it within 48 hours and post it on our Instagram.</p></div>
+  </div>
+  <p class="rules">Within reason: nothing dangerous, nothing rude, nothing involving food or drink. Any of us can turn a challenge down, and you can swap it for another. Extra distance from challenges counts towards the 600km.</p>
+  <div id="chLog"></div>
 </div></section>
 
 <style>

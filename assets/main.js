@@ -148,6 +148,16 @@ function render(D) {
     }).join('');
   }
 
+  // Challenges
+  const CH = D.challenges || {};
+  if ((CH.menu || []).length && show.challenges !== false) {
+    $('challenges').hidden = false;
+    $('menu').innerHTML = CH.menu.slice().sort((a, b) => a.price - b.price).map(c => `<div class="item"><div class="pr">${gbp(c.price)}</div><div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div></div>`).join('');
+    $('chHow1').innerHTML = jg ? `Give the amount on <a href="${esc(jg)}" target="_blank" rel="noopener">our JustGiving page</a>.` : 'Give the amount on JustGiving. Our page opens as soon as our charity partner confirms.';
+    const cl = (CH.log || []).slice().reverse();
+    $('chLog').innerHTML = cl.length ? `<h3 class="done-h">Requested so far</h3><ul class="dl">${cl.map(c => `<li><div><b>${esc(c.what)}</b><br><span>${c.from ? 'Requested by ' + esc(c.from) : 'Anonymous request'}${c.who ? ', for ' + esc(c.who) : ''}</span></div><span class="st${c.done ? ' d' : ''}">${c.done ? (c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">Done. Watch</a>` : 'Done') : 'Coming up'}</span></li>`).join('')}</ul>` : '';
+  } else document.querySelector('nav a[href="#challenges"]')?.remove();
+
   // Help: give, share, follow
   $('mHead').textContent = `${gbp(S.raised)} raised of ${gbp(S.goal)}`;
   if (S.raised >= S.goal) $('mNote').textContent = 'We hit the target. Thank you. Anything extra still goes straight to the charity.';
@@ -240,7 +250,7 @@ function barChart(svg, o) {
 
 // ---------- scroll ----------
 function reveal() {
-  const els = [...document.querySelectorAll('.rv, .chart-blk, main section:not([hidden]) .head, .row, .mi, .way, .facts li, .slogan .big, .hl, .about .txt, .stats > div')];
+  const els = [...document.querySelectorAll('.rv, .chart-blk, main section:not([hidden]) .head, .row, .mi, .item, .how > div, .way, .facts li, .slogan .big, .hl, .about .txt, .stats > div')];
   if (reduce || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
   els.forEach((e, i) => { e.classList.add('rv'); if (e.getBoundingClientRect().top < innerHeight * .9) e.classList.add('in'); else if (e.matches('.row, .way, .facts li, .stats > div, .hl')) e.style.transitionDelay = (i % 4) * 70 + 'ms'; });
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
