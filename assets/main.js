@@ -126,6 +126,16 @@ function render(D) {
     ghosts();
   }
 
+  // hero photo frame: crossfade through the crew
+  const heroPics = [...[...D.rowers, D.cox].filter(r => r.photo).map(r => ({ src: r.photo, who: r.name })), ...(D.strip || []).filter(x => !/trust-1|jeffrey-2|james-1|michael-1|justin-1/.test(x.src)).map(x => ({ src: x.src, who: x.alt }))];
+  if (heroPics.length) {
+    $('hpics').innerHTML = heroPics.map((p, i) => `<img src="${esc(p.src)}" alt="" ${i ? 'loading="lazy"' : ''} decoding="async" data-who="${esc(p.who)}">`).join('') + '<span class="who" id="hwho"></span>';
+    const imgs = [...$('hpics').querySelectorAll('img')]; let k = 0;
+    const show = () => { imgs.forEach((im, i) => im.classList.toggle('on', i === k)); $('hwho').textContent = imgs[k].dataset.who.split(',')[0]; };
+    show();
+    if (!reduce && imgs.length > 1) setInterval(() => { if (!document.hidden) { k = (k + 1) % imgs.length; show(); } }, 3200);
+  }
+
   // crew photo strip: the set is repeated twice so the loop is seamless
   const strip = (D.strip || []).filter(x => x.src);
   if (strip.length) {

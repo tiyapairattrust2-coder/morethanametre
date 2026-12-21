@@ -223,7 +223,7 @@
 .why .charity p{margin-bottom:0}
 
 /* hero: headline on the left, live donate card on the right */
-.htop{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);gap:40px 64px;align-items:end}
+.htop{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);gap:40px 72px;align-items:center}
 .hcard{position:relative;overflow:hidden;padding:28px}
 .hcard::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--or)}
 .hc-l{font-size:14px;color:var(--soft)}
@@ -238,3 +238,14 @@
 .hc-share{display:block;width:100%;margin-top:12px;background:none;border:0;color:var(--soft);font:500 14px var(--sans);cursor:pointer;padding:6px}
 .hc-share:hover{color:var(--ink)}
 @media(max-width:900px){.htop{grid-template-columns:minmax(0,1fr)}.hero h1{max-width:16ch}}
+
+/* hero right: a tall photo frame that cycles through the crew, with the donate card overlapping it */
+.hright{position:relative;padding-bottom:0}
+.hpics{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:var(--bg2);border:1px solid var(--edge);margin-left:48px}
+.hpics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 1.2s var(--ease),transform 6s linear}
+.hpics img.on{opacity:1;transform:scale(1)}
+.hpics::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(4,22,53,.55))}
+.hpics .who{position:absolute;left:18px;top:16px;z-index:1;font-size:13px;font-weight:600;color:var(--ink);background:rgba(4,22,53,.6);backdrop-filter:blur(8px);padding:5px 10px;border-radius:999px}
+.hright .hcard{margin:-140px 0 0;position:relative;z-index:2;max-width:360px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(243,238,230,.05)}
+.hright .hc-n{min-height:0}
+@media(max-width:900px){.hpics{margin-left:0;aspect-ratio:5/4}.hright .hcard{margin:-80px 16px 0;max-width:none}}
