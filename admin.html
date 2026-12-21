@@ -27,6 +27,7 @@ h2{font-size:28px;margin-bottom:6px}
 label{display:block;font:600 14px Outfit,sans-serif;margin:0 0 6px}
 input,textarea,select{width:100%;font:16px "Hanken Grotesk",sans-serif;color:var(--ink);background:light-dark(#fff,#0d1530);border:1.5px solid var(--hair);border-radius:10px;padding:11px 12px;min-height:46px}
 textarea{min-height:96px;resize:vertical}
+.pfr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pfr img{width:64px;height:80px;object-fit:cover;border-radius:4px}.pfr label.btn{cursor:pointer}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
 .f{margin-bottom:18px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
@@ -185,7 +186,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
 
     <section class="pane" id="p-team" hidden>
       <h2>Team</h2>
-      <p class="hint">Names, personal targets and the one-line bios on the standings. Targets should add up to the team target.</p>
+      <p class="hint">Names, personal targets, bios and photos. A photo fades in behind each name on the main page when someone hovers over it. Portrait photos work best. Targets should add up to the team target.</p>
       <div id="teamList"></div>
       <p class="hint" id="teamSum"></p>
     </section>
@@ -215,7 +216,7 @@ const OWNER = 'tiyapairattrust2-coder', REPO = 'morethanametre', BRANCH = 'main'
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let token = '', D = null, sha = '', pending = [], dirty = false;
+let token = '', D = null, sha = '', pending = [], teamPending = {}, dirty = false;
 
 const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} } };
 const gh = async (path, opt = {}) => {
@@ -226,7 +227,7 @@ const gh = async (path, opt = {}) => {
 const b64 = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
 const status = (msg, cls = '') => { $('st').textContent = msg; $('st').className = 'st ' + cls; };
-const mark = () => { dirty = true; status(`Unsaved changes${pending.length ? ` (${pending.length} photo${pending.length > 1 ? 's' : ''} to upload)` : ''}.`); $('save').classList.add('dirty'); };
+const mark = () => { dirty = true; const np = pending.length + Object.keys(teamPending).length; status(`Unsaved changes${np ? ` (${np} photo${np > 1 ? 's' : ''} to upload)` : ''}.`); $('save').classList.add('dirty'); };
 const parseTime = v => { v = String(v || '').trim(); if (!v) return 0; if (v.includes(':')) { const p = v.split(':').map(Number); return p.length === 3 ? p[0] * 60 + p[1] + p[2] / 60 : p[0] + p[1] / 60; } return +v || 0; };
 const fmtTime = m => { if (!m) return ''; const s = Math.round(m * 60); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const split = (km, min) => km && min ? fmtTime(min * 60 / (km * 2) / 60) : '';
@@ -269,11 +270,34 @@ function fill() {
   fillTeam(); fillToday(); fillLog(); fillDiary(); fillPics(); fillMs(); fillCh();
 }
 
+const personOf = who => who === 'c' ? D.cox : D.rowers[+who.slice(1)];
+function photoField(who, p) {
+  const src = teamPending[who]?.url || p.photo;
+  return `<div class="f pf"><label>Photo (shows behind their name when you hover it)</label><div class="pfr">${src ? `<img src="${esc(src)}" alt="">` : ''}<label class="btn sm">${src ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" data-p="${who}" hidden></label>${src ? `<button class="btn del sm" type="button" data-prm="${who}">Remove</button>` : ''}</div></div>`;
+}
+async function shrink(f, max) {
+  const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+  const sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+}
 function fillTeam() {
   const sum = () => { const t = D.rowers.reduce((a, r) => a + (+r.target || 0), 0); $('teamSum').textContent = `Targets add up to ${t}km${t === D.settings.target ? '.' : `. The team target is ${D.settings.target}km.`}`; };
-  $('teamList').innerHTML = D.rowers.map((r, i) => `<div class="card"><h3>Rower ${i + 1}</h3><div class="g3"><div class="f"><label>Name</label><input data-r="${i}" data-k="name" value="${esc(r.name)}"></div><div class="f"><label>Target (km)</label><input data-r="${i}" data-k="target" type="number" min="0" value="${esc(r.target)}"></div></div><div class="f"><label>Bio</label><input data-r="${i}" data-k="bio" value="${esc(r.bio)}"></div></div>`).join('')
-    + `<div class="card"><h3>Behind the camera</h3><div class="g2"><div class="f"><label>Name</label><input data-c="name" value="${esc(D.cox.name)}"></div><div class="f"><label>Bio</label><input data-c="bio" value="${esc(D.cox.bio)}"></div></div></div>`;
-  $('teamList').querySelectorAll('input').forEach(el => el.oninput = () => {
+  $('teamList').innerHTML = D.rowers.map((r, i) => `<div class="card"><h3>Rower ${i + 1}</h3><div class="g3"><div class="f"><label>Name</label><input data-r="${i}" data-k="name" value="${esc(r.name)}"></div><div class="f"><label>Target (km)</label><input data-r="${i}" data-k="target" type="number" min="0" value="${esc(r.target)}"></div></div><div class="f"><label>Bio</label><input data-r="${i}" data-k="bio" value="${esc(r.bio)}"></div>${photoField('r' + i, r)}</div>`).join('')
+    + `<div class="card"><h3>Behind the camera</h3><div class="g2"><div class="f"><label>Name</label><input data-c="name" value="${esc(D.cox.name)}"></div><div class="f"><label>Bio</label><input data-c="bio" value="${esc(D.cox.bio)}"></div></div>${photoField('c', D.cox)}</div>`;
+  $('teamList').querySelectorAll('input[type=file]').forEach(el => el.onchange = async () => {
+    const f = el.files[0]; if (!f) return;
+    try {
+      const blob = await shrink(f, 1200), who = el.dataset.p;
+      teamPending[who] = { blob, url: URL.createObjectURL(blob) }; mark(); fillTeam();
+    } catch { status(`Couldn’t read ${f.name}. Try exporting it as a JPEG.`, 'err'); }
+  });
+  $('teamList').querySelectorAll('[data-prm]').forEach(b => b.onclick = () => {
+    if (!confirmInline(b, 'Remove this photo?')) return;
+    const who = b.dataset.prm; delete teamPending[who]; delete personOf(who).photo; mark(); fillTeam();
+  });
+  $('teamList').querySelectorAll('input:not([type=file])').forEach(el => el.oninput = () => {
     if (el.dataset.c) D.cox[el.dataset.c] = el.value; else D.rowers[el.dataset.r][el.dataset.k] = el.dataset.k === 'target' ? (+el.value || 0) : el.value;
     sum(); mark();
   });
@@ -403,10 +427,17 @@ $('save').onclick = async () => {
       D.gallery.push(p.item);
     }
     pending = [];
+    for (const who of Object.keys(teamPending)) {
+      const p = personOf(who), src = `images/team-${(p.name || who).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString(36)}.jpg`;
+      status(`Uploading ${p.name}’s photo…`);
+      const buf = new Uint8Array(await teamPending[who].blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      await gh(`/contents/${src}`, { method: 'PUT', body: JSON.stringify({ message: `Add photo of ${p.name}`, content: btoa(s), branch: BRANCH }) });
+      p.photo = src; delete teamPending[who];
+    }
     status('Saving…');
     const res = await gh('/contents/data.json', { method: 'PUT', body: JSON.stringify({ message: 'Update site data from admin', content: b64(JSON.stringify(D, null, 2) + '\n'), sha, branch: BRANCH }) });
     sha = res.content.sha; dirty = false; $('save').classList.remove('dirty');
-    status('Saved. The live site updates in about 30 seconds.', 'ok'); fillPics();
+    status('Saved. The live site updates in about 30 seconds.', 'ok'); fillPics(); fillTeam();
   } catch (e) {
     status(e.status === 409 ? 'Someone else saved in the meantime. Copy anything you typed, then refresh this page and redo it.' : e.status === 401 ? 'Your token has expired. Sign out and sign in with a new one.' : 'Save failed: ' + e.message, 'err');
   } finally { $('save').disabled = false; }
