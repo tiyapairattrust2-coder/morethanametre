@@ -78,9 +78,9 @@ function render(D) {
     const s = new Date(y, mo - 1, d), now = new Date(); now.setHours(0, 0, 0, 0);
     const diff = Math.round((s - now) / 864e5);
     const when = new Intl.DateTimeFormat('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}).format(s);
-    label = diff > 1 ? `Starts in ${diff} days, on ${when}` : diff === 1 ? 'Starts tomorrow' : diff === 0 ? 'Day 1 is today' : label;
+    label = diff > 1 ? `Starts ${when}` : diff === 1 ? 'Starts tomorrow' : diff === 0 ? 'Day 1 is today' : label;
   }
-  $('dayLabel').textContent = label + (S.charity && !done && innerWidth > 640 ? `, for ${S.charity}` : '');
+  $('dayLabel').textContent = label;
   if (S.charity) $('lede').textContent = `We’re rowing on ergs over the Christmas holidays, each from wherever we are, to raise ${gbp(S.goal)} for ${S.charity}, a mental health charity.`;
   $('left').textContent = f1(left);
   $('daysLeft').textContent = daysLeft;
@@ -131,7 +131,7 @@ function render(D) {
 
   // hero faces
   const faced = [...D.rowers, D.cox].filter(r => r.photo);
-  if (faced.length) $('faces').innerHTML = `<span class="st">${faced.map(r => `<img src="${esc(r.photo)}" alt="" decoding="async">`).join('')}</span><span>${esc(D.rowers.map(r => r.name).join(', ').replace(/, ([^,]*)$/, ' and $1'))}, with ${esc(D.cox.name)} on camera</span>`;
+  if (faced.length) $('faces').innerHTML = `<span class="st">${faced.map(r => `<img src="${esc(r.photo)}" alt="" decoding="async">`).join('')}</span><span>${esc(D.rowers.map(r => r.name).join(', ').replace(/, ([^,]*)$/, ' and $1'))}, with ${esc(D.cox.name)}</span>`;
 
   // crew photo strip: the set is repeated twice so the loop is seamless
   const strip = (D.strip || []).filter(x => x.src);
