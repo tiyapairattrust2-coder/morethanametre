@@ -89,7 +89,7 @@ function render(D) {
     if (tick() && !reduce) { const h = setInterval(() => { if (!tick()) clearInterval(h); }, 1000); }
     lab.setAttribute('aria-label', `Day 1 starts ${new Intl.DateTimeFormat('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}).format(new Date(y, mo - 1, d))}`);
   }
-  if (S.charity) $('lede').textContent = `We’re rowing on ergs over the Christmas holidays, each from wherever we are, to raise ${gbp(S.goal)} for ${S.charity}, a mental health charity.`;
+  if (S.charity) $('lede').textContent = `Christmas holidays, one erg each, wherever we happen to be. We row until it adds up to 600km. The money goes to ${S.charity}, and we want ${gbp(S.goal)}.`;
   $('left').textContent = f1(left);
   $('daysLeft').textContent = daysLeft;
   $('pace').textContent = daysLeft ? f1(left / daysLeft) : '0';
@@ -139,7 +139,7 @@ function render(D) {
 
   // hero faces
   const faced = [...D.rowers, D.cox].filter(r => r.photo);
-  if (faced.length) $('faces').innerHTML = `<span class="st">${faced.map(r => `<img src="${esc(r.photo)}" alt="" decoding="async">`).join('')}</span><span>${esc(D.rowers.map(r => r.name).join(', ').replace(/, ([^,]*)$/, ' and $1'))}, with ${esc(D.cox.name)}</span>`;
+  if (faced.length) $('faces').innerHTML = `<span class="st">${faced.map(r => `<span class="fr"><img src="${esc(r.photo)}" alt="" decoding="async"></span>`).join('')}</span><span>${esc(D.rowers.map(r => r.name).join(', ').replace(/, ([^,]*)$/, ' and $1'))}, with ${esc(D.cox.name)}</span>`;
 
   // crew photo strip: the set is repeated twice so the loop is seamless
   const strip = (D.strip || []).filter(x => x.src);

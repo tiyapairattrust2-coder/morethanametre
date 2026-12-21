@@ -123,5 +123,8 @@ void main(){
   const fit = () => { paint(); kick(); };
   new IntersectionObserver(es => { visible = es[0].isIntersecting; kick(); }).observe(sec);
   let rw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - rw) > 10) { rw = innerWidth; fit(); } });
-  (document.fonts?.ready || Promise.resolve()).then(fit);
+  // Wait for the exact faces the band uses, or the canvas draws the letters in a fallback font.
+  const faces = () => words.map(el => { const cs = getComputedStyle(el); return `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; });
+  (document.fonts ? Promise.all(faces().map(f => document.fonts.load(f).catch(() => {}))).then(() => document.fonts.ready) : Promise.resolve()).then(fit);
+  document.fonts?.addEventListener?.('loadingdone', () => fit());
 })();

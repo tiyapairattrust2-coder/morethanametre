@@ -1,21 +1,22 @@
 /* More Than a Metre
-   Three colours: navy sets the mood (60%), cream is what you read (30%), orange is what you click (10%).
-   Two typefaces: Hanken Grotesk for words, Big Shoulders Display for numbers, like an erg monitor.
-   One loud thing per screen. Everything else is hairlines and space. */
+   Logo colours: navy (60%), cream (30%), orange (10%).
+   Barlow Condensed for headlines and numbers, Archivo for reading.
+   Sharp edges everywhere. The logo's orange corner bracket is the one recurring mark. */
 :root{
   color-scheme:dark;
   --bg:#041635;--bg2:#071d42;--ink:#f3eee6;--soft:#9aa3bf;--hair:#1b2b4e;--hair2:#2a3b63;
   --hl:#f3eee6;--blue:#041635;--or:#ef6005;--or2:#ff7a24;--cream:#f3eee6;
-  --num:"Big Shoulders Display",Impact,sans-serif;
-  --sans:"Hanken Grotesk",system-ui,sans-serif;
+  --num:"Barlow Condensed","Arial Narrow",sans-serif;--head:"Barlow Condensed","Arial Narrow",sans-serif;
+  --sans:"Archivo",system-ui,sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .9 0 0 0 .45 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-h1,h2,h3{font-family:var(--sans);margin:0;line-height:1.05;font-weight:600;letter-spacing:-.035em;text-wrap:balance}
-h2{font-size:clamp(32px,4.2vw,52px)}
-h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
+body{margin:0;background:var(--grain),var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:.92;font-weight:800;letter-spacing:0;text-transform:uppercase}
+h2{font-size:clamp(44px,6vw,84px)}
+h3{font-size:24px;font-weight:700;line-height:1.05}
 p{margin:0;text-wrap:pretty}a{color:inherit}
 img{max-width:100%}
 .wrap{max-width:1200px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left))}
@@ -25,15 +26,18 @@ section{padding:clamp(64px,8vw,112px) 0;position:relative}
 .head p{color:var(--soft);max-width:52ch;margin-top:16px}
 
 /* buttons: squared off, one fill colour */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:6px;background:var(--or);color:#fff;font:600 16px var(--sans);letter-spacing:-.01em;text-decoration:none;border:0;cursor:pointer;transition:background-color .15s,transform .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:0;background:var(--or);color:#fff;font:600 16px var(--sans);letter-spacing:0;position:relative;text-decoration:none;border:0;cursor:pointer;transition:background-color .15s,transform .15s}
 .btn:hover{background:var(--or2)}.btn:active{transform:scale(.98)}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair2)}
 .btn.ghost:hover{background:var(--bg2);box-shadow:inset 0 0 0 1px var(--soft)}
+/* the logo's bracket, sitting just off the bottom-right corner of orange buttons */
+.btn:not(.ghost)::after,.brk::after{content:"";position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-right:3px solid var(--or);border-bottom:3px solid var(--or);pointer-events:none}
+.brk{position:relative}
 .btn[aria-disabled=true]{background:var(--hair);color:var(--soft);cursor:default}
 .tlink{font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px;text-decoration-color:var(--hair2);transition:text-decoration-color .15s}
 .tlink:hover{text-decoration-color:var(--ink)}
-a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--or);outline-offset:3px;border-radius:4px}
-.skip{position:absolute;left:-999px;top:8px;z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px}.skip:focus{left:12px}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--or);outline-offset:3px;border-radius:0}
+.skip{position:absolute;left:-999px;top:8px;z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:0}.skip:focus{left:12px}
 .lg-l{display:none}.lg-d{display:block}
 
 /* nav */
@@ -63,7 +67,7 @@ footer .small{grid-column:1/-1;max-width:80ch}
   .dock .btn{flex:1;min-height:46px}
   footer{padding-bottom:110px}
 }
-.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;font:600 15px var(--sans);pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:0;font:600 15px var(--sans);pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* scroll reveal: blur in, a little rise. Used on headings and blocks only. */
