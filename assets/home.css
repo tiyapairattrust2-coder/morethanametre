@@ -103,7 +103,12 @@
 .panel.lines>*+*{border-top:1px solid var(--edge)}
 
 /* ---------- make us suffer ---------- */
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+.duo .col{display:flex;flex-direction:column}
+.duo .col #msWrap{flex:1;display:flex;flex-direction:column}
+.duo .col #msWrap[hidden]{display:none}
+#msWrap .mlist{margin-top:auto;padding-top:28px}
+#chWrap{align-self:start}
 .duo h3{font-size:24px}
 .pi{color:var(--soft);font-size:15px;margin-top:8px;max-width:46ch}
 .mlist,.menu{list-style:none;margin:28px 0 0;padding:0}
@@ -124,7 +129,7 @@
 .steps li{counter-increment:s;position:relative;padding-left:30px;font-size:15px;color:var(--soft)}
 .steps li::before{content:counter(s);position:absolute;left:0;top:0;font:800 18px/1.4 var(--num);color:var(--or)}
 .steps b{color:var(--ink);font-weight:600}
-.rules{margin:20px 8px 0;font-size:14px;color:var(--soft);max-width:80ch}
+.rules{margin:20px 8px 0;flex:none;font-size:14px;color:var(--soft);max-width:80ch}
 .done-h{font-size:22px;margin:56px 0 16px}
 .dl{list-style:none;margin:0;padding:0 clamp(20px,3vw,32px);background:var(--panel);border:1px solid var(--edge);border-radius:16px}
 .dl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:16px 0;align-items:center}
@@ -211,6 +216,8 @@
 .belt img:hover{transform:scale(1.03)}
 @keyframes belt{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.strip{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.belt{animation:none}}
-.wimg{display:block;width:100%;max-width:420px;height:auto;margin-top:32px;border-radius:16px;border:1px solid var(--edge);box-shadow:var(--lift)}
-@media(max-width:900px){.wimg{max-width:320px}}
+.wl{display:flex;flex-direction:column}
+.wimg{display:block;width:100%;max-width:420px;flex:1 1 0;min-height:0;height:0;object-fit:cover;object-position:50% 35%;margin-top:32px;border-radius:16px;border:1px solid var(--edge);box-shadow:var(--lift)}
+@media(max-width:900px){.wimg{flex:none;height:auto;max-width:320px;aspect-ratio:4/5}}
 .suffer{padding-bottom:clamp(32px,4vw,56px)}
+.why .charity p{margin-bottom:0}
