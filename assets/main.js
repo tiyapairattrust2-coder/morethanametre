@@ -140,8 +140,8 @@ function render(D) {
   const gs = [...G].sort((a, b) => b.km - a.km);
   $('glist').innerHTML = gs.length
     ? gs.map((g, k) => { const m = +g.min || 0, sp = m ? ` · ${mmss(m * 60 / (g.km * 2))}/500m` : ''; return `<li><span class="rk">${k + 1}</span><b>${esc(g.name)}</b><span class="gkm">${f1(+g.km)}km<small>${m ? fmtMin(m) : ''}${sp}</small></span>${g.link ? `<a class="tlink" href="${esc(g.link)}" target="_blank" rel="noopener">Watch</a>` : '<span></span>'}</li>`; }).join('')
-    : '<li class="empty">Nobody yet. Be the first.</li>';
-  if (gs.length) $('gSum').textContent = `${gs.length} ${gs.length === 1 ? 'person has' : 'people have'} rowed ${f1(guestKm)}km with us so far.`;
+    : '<li class="empty">No one yet. Could be you.</li>';
+  if (gs.length) $('gSum').textContent = `${gs.length} ${gs.length === 1 ? 'person' : 'people'}, ${f1(guestKm)}km so far.`;
   if (S.instagram) $('joinIg').href = S.instagram;
   document.querySelectorAll('.cr .bar i').forEach(i => grow(i, +i.dataset.f));
   const withPhotos = people.map((p, k) => p.photo ? k : -1).filter(k => k >= 0);
