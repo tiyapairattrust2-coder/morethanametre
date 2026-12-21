@@ -124,10 +124,14 @@
   </ul>
 </div></section>
 
-<section class="slogan" aria-label="Make distance make a difference"><div class="wrap">
-  <span class="mk" translate="no">More Than a Metre</span>
-  <p translate="no">make distance<br>make a difference.</p>
-</div></section>
+<section class="slogan" id="slogan" aria-label="Make distance make a difference">
+  <canvas class="liquid" id="liquid" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="srow"><span translate="no">More Than a Metre</span><span>600km. 15 days. £2,800 for mental health.</span></div>
+    <p class="sl" id="sl" translate="no"><span>make distance</span> <span>make a difference.</span></p>
+    <div class="srow end"><span class="hint" id="hint">Move your cursor through it</span><a class="btn sbtn" href="#help">Help us get there</a></div>
+  </div>
+</section>
 
 <section class="support" id="support"><div class="wrap">
   <div class="top">
@@ -154,5 +158,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/main.js"></script>
+<script src="assets/liquid.js" defer></script>
 </body>
 </html>
