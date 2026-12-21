@@ -200,3 +200,5 @@
 .belt img:hover{transform:scale(1.03)}
 @keyframes belt{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.strip{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.belt{animation:none}}
+.wimg{display:block;width:100%;max-width:420px;height:auto;margin-top:32px;border-radius:16px;border:1px solid var(--edge);box-shadow:var(--lift)}
+@media(max-width:900px){.wimg{max-width:320px}}
