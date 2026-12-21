@@ -54,25 +54,25 @@ function render(D) {
   $('intro').textContent = `Day ${log.length} of ${S.days}. Every metre, minute and split so far, updated as each of us logs a session.`;
 
   const far = [
-    [total / 2, 'laps of Dorney Lake, Eton’s 2km rowing course'],
-    [total / 33, 'times across the English Channel (about 33km at its narrowest)'],
+    [total / 2, 'laps of Dorney Lake'],
+    [total / 33, 'English Channel crossings'],
     [total / 42.195, 'marathons'],
-    [total / 346 * 100, '% of the way down the River Thames (346km)']
+    [total / 346 * 100, '% of the Thames']
   ];
 
   $('out').innerHTML = `
   <section class="blk" aria-label="Totals"><div class="tiles">
-    <div class="panel tile big"><b>${int(total * 1000)}</b><small>metres rowed by the team, out of ${int(S.target * 1000)}</small></div>
-    <div class="panel tile"><b>${hm(mins)}</b><small>on the erg</small></div>
-    <div class="panel tile"><b>${avgSplit ? mmss(avgSplit) : '–'}</b><small>average split per 500m</small></div>
+    <div class="panel tile big"><b>${int(total * 1000)}</b><small>metres of ${int(S.target * 1000)}</small></div>
+    <div class="panel tile"><b>${Math.round(mins / 60)}h</b><small>on the erg</small></div>
+    <div class="panel tile"><b>${avgSplit ? mmss(avgSplit) : '–'}</b><small>average 500m split</small></div>
     <div class="panel tile"><b>${sessions}</b><small>sessions logged</small></div>
-    <div class="panel tile"><b>${int(kcal)}</b><small>calories, roughly (Concept2 formula)</small></div>
+    <div class="panel tile"><b>${int(kcal)}</b><small>calories burned</small></div>
   </div></section>
 
-  <section class="blk"><h2>How far is that?</h2><p class="sub">The team’s ${nf(total)}km so far, put another way.</p>
+  <section class="blk"><h2>How far is that?</h2>
     <div class="far">${far.map(([v, t]) => `<div><b>${nf(v, v < 10 ? 1 : 0)}</b><span>${t}</span></div>`).join('')}</div></section>
 
-  <section class="blk"><h2>Who’s done what</h2><p class="sub">Distance and time on the erg for each of us. Hover for the details.</p>
+  <section class="blk"><h2>Who’s done what</h2>
     <div class="two">
       <div class="panel cp"><h3>Metres rowed</h3><p class="cap">Total per person</p><svg id="cMetres"></svg></div>
       <div class="panel cp"><h3>Time taken</h3><p class="cap">Hours on the erg per person</p><svg id="cTime"></svg></div>
