@@ -5,6 +5,8 @@
 (() => {
   const sec = document.getElementById('slogan'), cv = document.getElementById('liquid');
   if (!sec || !cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // The band is hidden on touch screens and narrow windows (see home.css), so don't run there.
+  if (matchMedia('(hover: none), (max-width: 760px)').matches) return;
   const gl = cv.getContext('webgl', { premultipliedAlpha: false, antialias: false });
   if (!gl) return;
 
