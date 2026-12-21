@@ -19,9 +19,9 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 p{margin:0;text-wrap:pretty}a{color:inherit}
 img{max-width:100%}
 .wrap{max-width:1200px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left))}
-section{padding:clamp(88px,11vw,150px) 0;position:relative}
+section{padding:clamp(64px,8vw,112px) 0;position:relative}
 .lead-p{color:var(--soft);max-width:52ch;margin-top:16px}
-.head{margin-bottom:clamp(40px,5vw,64px)}
+.head{margin-bottom:clamp(32px,4vw,48px)}
 .head p{color:var(--soft);max-width:52ch;margin-top:16px}
 
 /* buttons: squared off, one fill colour */
@@ -37,7 +37,7 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .lg-l{display:none}.lg-d{display:block}
 
 /* nav */
-nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--hair)}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(243,238,230,.06)}
 nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
 nav img{height:26px;width:auto}
 nav .links{display:flex;gap:26px;margin:0 auto;font-size:14px}
@@ -50,7 +50,7 @@ nav .btn{min-height:36px;padding:0 16px;font-size:14px}
 .demo{background:var(--or);color:#fff;text-align:center;font-size:14px;padding:6px}
 
 /* footer and mobile dock */
-footer{border-top:1px solid var(--hair);padding:40px 0 48px;font-size:14px;color:var(--soft)}
+footer{border-top:1px solid rgba(243,238,230,.08);padding:40px 0 48px;font-size:14px;color:var(--soft)}
 footer .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:20px 40px;align-items:center}
 footer img{height:30px;width:auto}
 footer .soc{display:flex;flex-wrap:wrap;gap:8px 24px}

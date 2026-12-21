@@ -62,7 +62,7 @@
     <div class="txt">
       <p>We’re five students at Eton doing our school’s Social Impact Challenge. Over the Christmas hols, four of us will row 600km between us on ergs in 15 days, which could go really badly, as some of us have never rowed, while the fifth (Justin) is just here for moral support (BUM!).</p>
       <p>We chose mental health because there’s still a lot of pressure on boys and young men to keep things to themselves. We’d rather people talked about their problems.</p>
-      <div class="charity" id="charity"><b>Charity partner coming soon</b><p>We’ll name the charity here once it’s confirmed.</p></div>
+      <div class="charity panel" id="charity"><b>Charity partner coming soon</b><p>We’ll name the charity here once it’s confirmed.</p></div>
     </div>
     <figure class="photo" id="photo" hidden><img alt="" id="photoImg"><figcaption id="photoCap"></figcaption></figure>
   </div>
@@ -74,21 +74,26 @@
 </div></section>
 
 <section class="suffer" id="challenges" hidden><div class="wrap">
-  <div id="msWrap" hidden>
-    <div class="sub-h rv"><h2>Milestones</h2><p>Every time the total passes one of these, we have to do it on camera. Help us unlock the next one.</p></div>
-    <ol class="mlist" id="mlist"></ol>
+  <div class="head rv"><h2>Make us suffer</h2><p>Your donation can do more than hit the target. It can get us on camera doing something we’ll regret.</p></div>
+  <div class="duo">
+    <article class="panel" id="msWrap" hidden>
+      <h3>Milestones</h3>
+      <p class="pi">Every time the total passes one of these, we have to do it on camera.</p>
+      <ol class="mlist" id="mlist"></ol>
+    </article>
+    <article class="panel" id="chWrap" hidden>
+      <h3>Challenges</h3>
+      <p class="pi">Donate, and you can, within reason, give us stuff to do. The money goes to the charity either way, but you can make us suffer instead :)</p>
+      <ul class="menu" id="menu"></ul>
+      <ol class="steps">
+        <li><b>Donate</b> <span id="chHow1">Give the amount on JustGiving.</span></li>
+        <li><b>Tell us the challenge</b> Write it in your JustGiving message, for example “£20: Michael rows in a Santa suit”.</li>
+        <li><b>Watch it happen</b> We do it within 48 hours and post it on our Instagram.</li>
+      </ol>
+    </article>
   </div>
-  <div id="chWrap" hidden>
-    <div class="sub-h rv"><h2>Challenges</h2><p>Donate, and you can, within reason, give us stuff to do. The money goes to the charity either way, but you can make us suffer instead :)</p></div>
-    <ul class="menu" id="menu"></ul>
-    <ol class="steps">
-      <li><b>Donate</b><span id="chHow1">Give the amount on JustGiving.</span></li>
-      <li><b>Tell us the challenge</b>Write it in your JustGiving message, for example “£20: Michael rows in a Santa suit”.</li>
-      <li><b>Watch it happen</b>We do it within 48 hours and post it on our Instagram.</li>
-    </ol>
-    <p class="rules">Within reason: nothing dangerous, nothing rude, nothing involving food or drink. Any of us can turn a challenge down, and you can swap it for another. Extra distance from challenges counts towards the 600km.</p>
-    <div id="chLog"></div>
-  </div>
+  <p class="rules">Within reason: nothing dangerous, nothing rude, nothing involving food or drink. Any of us can turn a challenge down, and you can swap it for another. Extra distance from challenges counts towards the 600km.</p>
+  <div id="chLog"></div>
 </div></section>
 
 <section class="hs" id="photos" hidden><div class="pin">
@@ -98,15 +103,18 @@
 
 <section class="diary" id="diary"><div class="wrap">
   <div class="head rv"><h2>Diary</h2><p>One short update a day: how it went, who’s hurting, and the video from that session.</p></div>
-  <div class="entries" id="entries"></div>
+  <div class="entries panel lines" id="entries"></div>
 </div></section>
 
 <section class="help" id="help"><div class="wrap">
-  <p class="big" id="mHead">£0</p>
-  <p class="of" id="mOf">raised of our £2,800 target</p>
-  <div class="bar"><i id="mbar"></i></div>
-  <p class="note" id="mNote">If 280 people give £10, we’re there.</p>
-  <div class="acts"><a class="btn" id="jg">Donate on JustGiving</a><button class="btn ghost" id="copy" type="button">Copy link</button><a class="btn ghost" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a><span id="follow" style="display:contents"></span></div>
+  <div class="panel give">
+    <div class="gtop">
+      <div><p class="big" id="mHead">£0</p><p class="of" id="mOf">raised of our £2,800 target</p></div>
+      <p class="note" id="mNote">If 280 people give £10, we’re there.</p>
+    </div>
+    <div class="bar"><i id="mbar"></i></div>
+    <div class="acts"><a class="btn" id="jg">Donate on JustGiving</a><button class="btn ghost" id="copy" type="button">Copy link</button><a class="btn ghost" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a><span id="follow" style="display:contents"></span></div>
+  </div>
   <ul class="facts">
     <li><b>Straight to the charity</b>Donations go through JustGiving directly to the charity. We never handle the money.</li>
     <li id="charityFact"><b>Charity partner confirmed soon</b>We’ll name ours here once they’ve said yes.</li>
@@ -124,10 +132,12 @@
     <h2>If you’re struggling right now</h2>
     <p>This whole campaign is about talking. If anything here hits close to home, these services are free, confidential and there any time. You don’t need to be in crisis to use them.</p>
   </div>
+  <div class="panel lines">
   <div class="hl"><h3>Shout</h3><a href="sms:85258">85258</a><p>Text SHOUT to 85258, day or night.</p></div>
   <div class="hl"><h3>Samaritans</h3><a href="tel:116123">116&nbsp;123</a><p>Call free, 24 hours a day.</p></div>
   <div class="hl"><h3>Childline</h3><a href="tel:08001111">0800&nbsp;1111</a><p>For anyone under 19. Call free or chat at childline.org.uk.</p></div>
   <div class="hl"><h3>NHS 111</h3><a href="tel:111">111, option&nbsp;2</a><p>Urgent mental health support from your local NHS team.</p></div>
+  </div>
   <p class="urgent">If you or someone else is in immediate danger, <b>call 999</b>.</p>
 </div></section>
 </main>

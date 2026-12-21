@@ -179,12 +179,12 @@ function render(D) {
       const un = S.raised >= m.amount, nx = k === nextI, prev = k ? ms[k - 1].amount : 0;
       const frac = nx ? Math.max(0, Math.min(1, (S.raised - prev) / (m.amount - prev))) : 0;
       const tag = un ? (m.done ? (m.link ? `<a href="${esc(m.link)}" target="_blank" rel="noopener">Done. Watch</a>` : 'Done') : 'Unlocked') : nx ? `${gbp(m.amount - S.raised)} to go` : 'Locked';
-      return `<li class="mi${un ? ' un' : ''}${nx ? ' next' : ''}"><div class="amt">${gbp(m.amount)}</div><div class="body"><h3>${esc(m.text)}</h3>${nx ? `<div class="trk"><i style="transform:scaleX(${frac})"></i></div>` : ''}${un && !m.done ? '<p class="sub">Coming soon on our Instagram.</p>' : ''}</div><span class="tag">${tag}</span></li>`;
+      return `<li class="mi${un ? ' un' : ''}${nx ? ' next' : ''}"><div class="mrow"><span class="amt">${gbp(m.amount)}</span><span class="tag">${tag}</span></div><h4>${esc(m.text)}</h4>${nx ? `<div class="trk"><i style="transform:scaleX(${frac})"></i></div><p class="sub">${gbp(S.raised)} raised so far</p>` : ''}${un && !m.done ? '<p class="sub">Coming soon on our Instagram.</p>' : ''}</li>`;
     }).join('');
   }
   if (showCh) {
     $('chWrap').hidden = false;
-    $('menu').innerHTML = CH.menu.slice().sort((a, b) => a.price - b.price).map(c => `<li class="item"><div class="pr">${gbp(c.price)}</div><div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div></li>`).join('');
+    $('menu').innerHTML = CH.menu.slice().sort((a, b) => a.price - b.price).map(c => `<li class="item"><span class="pr">${gbp(c.price)}</span><h4>${esc(c.title)}</h4><p>${esc(c.text)}</p></li>`).join('');
     $('chHow1').innerHTML = jg ? `Give the amount on <a href="${esc(jg)}" target="_blank" rel="noopener">our JustGiving page</a>.` : 'Give the amount on JustGiving once our page is live.';
     const cl = (CH.log || []).slice().reverse();
     $('chLog').innerHTML = cl.length ? `<h3 class="done-h">Requested so far</h3><ul class="dl">${cl.map(c => `<li><div><b>${esc(c.what)}</b><br><span>${c.from ? 'Requested by ' + esc(c.from) : 'Anonymous request'}${c.who ? ', for ' + esc(c.who) : ''}</span></div><span class="tag${c.done ? ' d' : ''}">${c.done ? (c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">Done. Watch</a>` : 'Done') : 'Coming up'}</span></li>`).join('')}</ul>` : '';
