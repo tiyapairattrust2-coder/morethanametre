@@ -55,7 +55,10 @@ function render(D) {
     const total = km.reduce((a, b) => a + b, 0);
     return { ...r, i, km, min, total, best: Math.max(0, ...km), rowed: km.filter(x => x > 0).length };
   });
-  const total = R.reduce((a, r) => a + r.total, 0);
+  const rowTotal = R.reduce((a, r) => a + r.total, 0);
+  const G = (D.guests || []).filter(g => g.name && +g.km > 0);
+  const guestKm = G.reduce((a, g) => a + (+g.km || 0), 0);
+  const total = rowTotal + guestKm; // guests' metres count towards the 600km
   const done = log.length;
   const left = Math.max(0, S.target - total);
   const daysLeft = Math.max(0, S.days - done);
@@ -110,14 +113,14 @@ function render(D) {
   else if (S.raised >= S.goal) $('hNext').textContent = 'Target hit. Thank you. Anything extra still goes to the charity.';
 
   // ---------- crew ----------
-  const ranked = total ? [...R].sort((a, b) => b.total - a.total) : R;
+  const ranked = rowTotal ? [...R].sort((a, b) => b.total - a.total) : R;
   const top = ranked[0]?.total || 0;
-  const people = [...ranked.map((r, k) => ({ ...r, rank: total ? k + 1 : '' })), { ...D.cox, total: 0, cam: true }];
+  const people = [...ranked.map((r, k) => ({ ...r, rank: rowTotal ? k + 1 : '' })), { ...D.cox, total: 0, cam: true }];
   $('board').innerHTML = people.map((r, k) => {
     const lead = !r.cam && top > 0 && r.total === top;
     const pct = top ? r.total / top : 0;
     let bio = r.bio || '', st = '';
-    if (!r.cam && total) {
+    if (!r.cam && rowTotal) {
       const mins = r.min.reduce((a, b) => a + b, 0);
       const split = mins && r.total ? ` Average split ${mmss(mins * 60 / (r.total * 2))}/500m.` : '';
       const minD = S.minDaily || 7, hit = r.km.filter(x => x >= minD).length;
@@ -131,7 +134,15 @@ function render(D) {
       ${r.cam ? '' : `<div class="bar"><i data-f="${pct}"></i></div>`}
     </li>`;
   }).join('');
-  $('board').classList.toggle('norank', !total);
+  $('board').classList.toggle('norank', !rowTotal);
+
+  // ---------- join us: guest leaderboard ----------
+  const gs = [...G].sort((a, b) => b.km - a.km);
+  $('glist').innerHTML = gs.length
+    ? gs.map((g, k) => { const m = +g.min || 0, sp = m ? ` · ${mmss(m * 60 / (g.km * 2))}/500m` : ''; return `<li><span class="rk">${k + 1}</span><b>${esc(g.name)}</b><span class="gkm">${f1(+g.km)}km<small>${m ? fmtMin(m) : ''}${sp}</small></span>${g.link ? `<a class="tlink" href="${esc(g.link)}" target="_blank" rel="noopener">Watch</a>` : '<span></span>'}</li>`; }).join('')
+    : '<li class="empty">Nobody yet. Be the first.</li>';
+  if (gs.length) $('gSum').textContent = `${gs.length} ${gs.length === 1 ? 'person has' : 'people have'} rowed ${f1(guestKm)}km with us so far.`;
+  if (S.instagram) $('joinIg').href = S.instagram;
   document.querySelectorAll('.cr .bar i').forEach(i => grow(i, +i.dataset.f));
   const withPhotos = people.map((p, k) => p.photo ? k : -1).filter(k => k >= 0);
   if (withPhotos.length) {
@@ -411,3 +422,5 @@ function reveal() {
   upd();
 }
 }
+
+function fmtMin(m) { const t = Math.round(m * 60), h = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), ss = t % 60; return h ? `${h}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${mm}:${String(ss).padStart(2, '0')}`; }

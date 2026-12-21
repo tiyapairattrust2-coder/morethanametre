@@ -46,7 +46,8 @@ function render(D) {
     const kcal = timed.reduce((a, s) => { const p = s.split / 500, w = 2.8 / p ** 3; return a + (4 * w + 300) * s.min / 60; }, 0);
     return { ...r, i, col: COL[i % 4], km, min, sessions, total, mins, split: tKm ? tMin * 60 / (tKm * 2) : null, kcal, sd, mean };
   });
-  const total = R.reduce((a, r) => a + r.total, 0), mins = R.reduce((a, r) => a + r.mins, 0);
+  const guestKm = (D.guests || []).reduce((a, g) => a + (g.name ? +g.km || 0 : 0), 0); // people who joined us count towards the 600km
+  const total = R.reduce((a, r) => a + r.total, 0) + guestKm, mins = R.reduce((a, r) => a + r.mins, 0);
   const tAll = R.flatMap(r => r.sessions.filter(s => s.split));
   const avgSplit = tAll.length ? tAll.reduce((a, s) => a + s.min, 0) * 60 / (tAll.reduce((a, s) => a + s.km, 0) * 2) : null;
   const sessions = R.reduce((a, r) => a + r.sessions.length, 0), kcal = R.reduce((a, r) => a + r.kcal, 0);
@@ -62,7 +63,7 @@ function render(D) {
 
   $('out').innerHTML = `
   <section class="blk" aria-label="Totals"><div class="tiles">
-    <div class="panel tile big"><b>${int(total * 1000)}</b><small>metres of ${int(S.target * 1000)}</small></div>
+    <div class="panel tile big"><b>${int(total * 1000)}</b><small>metres of ${int(S.target * 1000)}${guestKm ? `, ${int(guestKm * 1000)} from people who joined us` : ''}</small></div>
     <div class="panel tile"><b>${Math.round(mins / 60)}h</b><small>on the erg</small></div>
     <div class="panel tile"><b>${avgSplit ? mmss(avgSplit) : '–'}</b><small>average 500m split</small></div>
     <div class="panel tile"><b>${sessions}</b><small>sessions logged</small></div>

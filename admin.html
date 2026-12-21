@@ -100,6 +100,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
       <button role="tab" data-t="gallery" aria-selected="false">Gallery</button>
       <button role="tab" data-t="ms" aria-selected="false">Milestones</button>
       <button role="tab" data-t="ch" aria-selected="false">Challenges</button>
+      <button role="tab" data-t="join" aria-selected="false">Join us</button>
       <button role="tab" data-t="settings" aria-selected="false">Settings</button>
       <button role="tab" data-t="team" aria-selected="false">Team</button>
       <button role="tab" data-t="display" aria-selected="false">Main page</button>
@@ -158,6 +159,13 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
       <div class="acts"><button class="btn ghost sm" type="button" id="addCh">Log a challenge request</button></div>
       <div class="card" style="margin-top:40px"><h3>Price list</h3><p class="hint">What people can pay for. Shown on the main page in price order.</p><div id="chMenuA"></div>
       <div class="acts"><button class="btn ghost sm" type="button" id="addMenu">Add a price</button></div></div>
+    </section>
+
+    <section class="pane" id="p-join" hidden>
+      <h2>Join us</h2>
+      <p class="hint">People who send a timelapse of their row to our Instagram DMs. Add them once you’ve watched the video and checked the monitor. Their km count towards the 600km and they appear on the Join us leaderboard. Use a first name or their Instagram handle, and only if they’re happy for it to be shown.</p>
+      <div id="gList"></div>
+      <div class="acts"><button class="btn ghost sm" type="button" id="addG">Add someone</button></div>
     </section>
 
     <section class="pane" id="p-settings" hidden>
@@ -271,7 +279,7 @@ function fill() {
   const map = { sStart: 'start', sDays: 'days', sTarget: 'target', sGoal: 'goal', sRaised: 'raised', sJg: 'justgiving', sIg: 'instagram', sTt: 'tiktok', sCh: 'charity', sChN: 'charityNumber', sChW: 'charityWhat' };
   for (const [id, k] of Object.entries(map)) { const el = $(id); el.value = S[k] ?? ''; el.oninput = () => { S[k] = el.type === 'number' ? (+el.value || 0) : el.value.trim(); if (k === 'raised') $('tRaised').value = el.value; if (k === 'days') fillToday(); mark(); }; }
   document.querySelectorAll('[data-s]').forEach(c => { c.checked = S.show[c.dataset.s] !== false; c.onchange = () => { S.show[c.dataset.s] = c.checked; mark(); }; });
-  fillTeam(); fillStrip(); fillToday(); fillLog(); fillDiary(); fillPics(); fillMs(); fillCh();
+  fillTeam(); fillStrip(); fillToday(); fillLog(); fillDiary(); fillPics(); fillMs(); fillCh(); fillGuests();
 }
 
 const personOf = who => who === 'c' ? D.cox : D.rowers[+who.slice(1)];
@@ -400,6 +408,15 @@ function fillCh() {
   $('chMenuA').querySelectorAll('[data-mdel]').forEach(b => b.onclick = () => { if (confirmInline(b, 'Remove this price?')) { C.menu.splice(b.dataset.mdel, 1); mark(); fillCh(); } });
 }
 $('addCh').onclick = () => { D.challenges.log.push({ what: '', from: '', who: '', amount: '', done: false, link: '' }); mark(); fillCh(); };
+// ---------- join us ----------
+function fillGuests() {
+  D.guests = D.guests || [];
+  const rows = D.guests.map((g, k) => ({ g, k })).reverse();
+  $('gList').innerHTML = rows.length ? rows.map(({ g, k }) => `<div class="card"><div class="g3"><div class="f"><label>Name or @handle</label><input data-k="${k}" data-f="name" value="${esc(g.name)}"></div><div class="f"><label>Distance (km)</label><input data-k="${k}" data-f="km" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(g.km)}"></div><div class="f"><label>Time (mm:ss, optional)</label><input data-k="${k}" data-f="min" value="${g.min ? fmtTime(g.min) : ''}" placeholder="e.g. 22:30"></div></div><div class="f"><label>Link to the reel they're in (optional)</label><input data-k="${k}" data-f="link" type="url" value="${esc(g.link)}"></div><button class="btn del sm" type="button" data-del="${k}">Remove</button></div>`).join('') : '<p class="hint">Nobody yet.</p>';
+  $('gList').querySelectorAll('input').forEach(el => el.oninput = () => { const g = D.guests[el.dataset.k], f = el.dataset.f; g[f] = f === 'km' ? (+el.value || 0) : f === 'min' ? +parseTime(el.value).toFixed(2) : el.value; mark(); });
+  $('gList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirmInline(b, 'Remove this person?')) { D.guests.splice(b.dataset.del, 1); mark(); fillGuests(); } });
+}
+$('addG').onclick = () => { (D.guests = D.guests || []).push({ name: '', km: 0, min: 0, link: '' }); mark(); fillGuests(); };
 $('addMenu').onclick = () => { D.challenges.menu.push({ price: 0, title: '', text: '' }); mark(); fillCh(); };
 
 // ---------- gallery ----------
