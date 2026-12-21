@@ -19,30 +19,31 @@
       "gallery": true,
       "milestones": true,
       "challenges": true
-    }
+    },
+    "minDaily": 7
   },
   "rowers": [
     {
       "name": "Trust",
-      "target": 150,
+      "target": 105,
       "bio": "larp larp larp sahur",
       "photo": "images/team/trust-1.jpg"
     },
     {
       "name": "James",
-      "target": 150,
+      "target": 105,
       "bio": "Rowing camp over summer.",
       "photo": "images/team/james-1.jpg"
     },
     {
       "name": "Michael",
-      "target": 150,
+      "target": 105,
       "bio": "11.3s 100m, but can he row? Probably not.",
       "photo": "images/team/michael-1.jpg"
     },
     {
       "name": "Jeffrey",
-      "target": 150,
+      "target": 105,
       "bio": "“Dude, I have rowed like 2 times in my life.”",
       "photo": "images/team/jeffrey-2.jpg"
     }
@@ -58,7 +59,7 @@
   "milestones": [
     {
       "amount": 250,
-      "text": "We all play the daily Krillion on camera. Whoever finishes with the lowest score rows an extra 2km. Justin plays too, and if he comes last, he picks one of us to row it for him.",
+      "text": "We all play the daily Krillion on camera. Whoever finishes with the lowest score rows an extra 2km, and if two of us tie for lowest, we both do. Justin plays too, and if he comes last, he picks one of us to row it for him.",
       "done": false,
       "link": ""
     },

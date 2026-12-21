@@ -186,7 +186,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
 
     <section class="pane" id="p-team" hidden>
       <h2>Team</h2>
-      <p class="hint">Names, personal targets, bios and photos. A photo fades in behind each name on the main page when someone hovers over it. Portrait photos work best. Targets should add up to the team target.</p>
+      <p class="hint">Names, minimum distances, bios and photos. A photo fades in behind each name on the main page when someone hovers over it. Portrait photos work best. Each rower's minimum is 7km a day, so 105km over 15 days. There's no cap.</p>
       <div id="teamList"></div>
       <p class="hint" id="teamSum"></p>
       <h2 style="margin-top:48px">Photo strip</h2>
@@ -304,8 +304,8 @@ $('stripFiles').onchange = async e => {
   e.target.value = ''; mark(); fillStrip();
 };
 function fillTeam() {
-  const sum = () => { const t = D.rowers.reduce((a, r) => a + (+r.target || 0), 0); $('teamSum').textContent = `Targets add up to ${t}km${t === D.settings.target ? '.' : `. The team target is ${D.settings.target}km.`}`; };
-  $('teamList').innerHTML = D.rowers.map((r, i) => `<div class="card"><h3>Rower ${i + 1}</h3><div class="g3"><div class="f"><label>Name</label><input data-r="${i}" data-k="name" value="${esc(r.name)}"></div><div class="f"><label>Target (km)</label><input data-r="${i}" data-k="target" type="number" min="0" value="${esc(r.target)}"></div></div><div class="f"><label>Bio</label><input data-r="${i}" data-k="bio" value="${esc(r.bio)}"></div>${photoField('r' + i, r)}</div>`).join('')
+  const sum = () => { const t = D.rowers.reduce((a, r) => a + (+r.target || 0), 0); $('teamSum').textContent = `Minimums add up to ${t}km. The team target is ${D.settings.target}km.`; };
+  $('teamList').innerHTML = D.rowers.map((r, i) => `<div class="card"><h3>Rower ${i + 1}</h3><div class="g3"><div class="f"><label>Name</label><input data-r="${i}" data-k="name" value="${esc(r.name)}"></div><div class="f"><label>Minimum (km)</label><input data-r="${i}" data-k="target" type="number" min="0" value="${esc(r.target)}"></div></div><div class="f"><label>Bio</label><input data-r="${i}" data-k="bio" value="${esc(r.bio)}"></div>${photoField('r' + i, r)}</div>`).join('')
     + `<div class="card"><h3>Behind the camera</h3><div class="g2"><div class="f"><label>Name</label><input data-c="name" value="${esc(D.cox.name)}"></div><div class="f"><label>Bio</label><input data-c="bio" value="${esc(D.cox.bio)}"></div></div>${photoField('c', D.cox)}</div>`;
   $('teamList').querySelectorAll('input[type=file]').forEach(el => el.onchange = async () => {
     const f = el.files[0]; if (!f) return;

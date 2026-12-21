@@ -78,7 +78,7 @@ function render(D) {
       <div class="panel cp"><h3>Time taken</h3><p class="cap">Hours on the erg per person</p><svg id="cTime"></svg></div>
     </div></section>
 
-  <section class="blk"><h2>The race</h2><p class="sub">Running total for each of us, day by day. The dashed line is the pace each person needs to hit their own target on Day ${S.days}.</p>
+  <section class="blk"><h2>The race</h2><p class="sub">Running total for each of us, day by day. The dashed line is the ${S.minDaily || 7}km a day minimum. There's no cap, so whoever rows the most wins.</p>
     <div class="panel cp"><svg id="cRace"></svg>${legend(R)}<button class="btn ghost rbtn" type="button" id="replay">Replay the race</button></div></section>
 
   <section class="blk"><h2>Splits</h2><p class="sub">Average time per 500m in each session. Lower is faster.</p>
@@ -93,7 +93,7 @@ function render(D) {
   <section class="blk"><details><summary>Show every number as a table</summary><div class="tw">${table(R, log)}</div></details></section>`;
 
   const draw = () => {
-    hbars($('cMetres'), R.map(r => ({ name: r.name, col: r.col, v: r.total * 1000, label: int(r.total * 1000) + 'm', tip: `<b>${esc(r.name)}</b><br>${int(r.total * 1000)}m in ${r.sessions.length} sessions<br>${Math.round(r.total / (r.target || 1) * 100)}% of ${r.target}km target` })));
+    hbars($('cMetres'), R.map(r => ({ name: r.name, col: r.col, v: r.total * 1000, label: int(r.total * 1000) + 'm', tip: `<b>${esc(r.name)}</b><br>${int(r.total * 1000)}m in ${r.sessions.length} sessions<br>${r.target}km is the minimum` })));
     hbars($('cTime'), R.map(r => ({ name: r.name, col: r.col, v: r.mins, label: hm(r.mins), tip: `<b>${esc(r.name)}</b><br>${hm(r.mins)} on the erg${r.split ? `<br>Average split ${mmss(r.split)}/500m` : ''}` })));
     race($('cRace'), R, log, S, log.length);
     splits($('cSplit'), R, log, S);

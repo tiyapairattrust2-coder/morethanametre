@@ -115,17 +115,19 @@ function render(D) {
   const people = [...ranked.map((r, k) => ({ ...r, rank: total ? k + 1 : '' })), { ...D.cox, total: 0, cam: true }];
   $('board').innerHTML = people.map((r, k) => {
     const lead = !r.cam && top > 0 && r.total === top;
-    const pct = r.target ? Math.min(1, r.total / r.target) : 0;
+    const pct = top ? r.total / top : 0;
     let bio = r.bio || '', st = '';
     if (!r.cam && total) {
       const mins = r.min.reduce((a, b) => a + b, 0);
       const split = mins && r.total ? ` Average split ${mmss(mins * 60 / (r.total * 2))}/500m.` : '';
-      st = `${Math.round(pct * 100)}% of target. Best day ${f1(r.best)}km.${split}`;
+      const minD = S.minDaily || 7, hit = r.km.filter(x => x >= minD).length;
+      const pos = lead ? 'In the lead.' : `${f1(top - r.total)}km behind ${ranked[0].name}.`;
+      st = `${pos} Hit the ${minD}km minimum on ${hit} of ${done} days. Best day ${f1(r.best)}km.${split}`;
     }
     return `<li class="cr${lead ? ' lead' : ''}${r.cam ? ' cam' : ''}" data-k="${k}">
-      <span class="rk">${r.rank}</span>
+      <span class="rk">${r.rank ?? ''}</span>
       <div><h3 class="nm">${esc(r.name)}</h3><p class="bio">${esc(bio)}</p>${st ? `<p class="bio st">${esc(st)}</p>` : ''}</div>
-      <div class="km">${r.cam ? '0' : f1(r.total)}<small>${r.cam ? 'km, behind the camera' : `of ${esc(r.target)}km`}</small></div>
+      <div class="km">${r.cam ? '0' : f1(r.total)}<small>${r.cam ? 'km, behind the camera' : `km, ${S.minDaily || 7}km a day minimum`}</small></div>
       ${r.cam ? '' : `<div class="bar"><i data-f="${pct}"></i></div>`}
     </li>`;
   }).join('');
