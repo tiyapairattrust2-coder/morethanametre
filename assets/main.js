@@ -117,7 +117,6 @@ function render(D) {
   const withPhotos = people.map((p, k) => p.photo ? k : -1).filter(k => k >= 0);
   if (withPhotos.length) {
     $('ghost').innerHTML = people.map((p, k) => p.photo ? `<img data-k="${k}" src="${esc(p.photo)}" alt="" loading="lazy" decoding="async">` : '').join('');
-    if (fine) $('crewIntro').textContent = 'Four rowers and one guy with a camera. Hover a name to put a face to it.';
     ghosts();
   }
 
