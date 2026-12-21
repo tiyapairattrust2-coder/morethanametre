@@ -124,7 +124,7 @@
 .steps li{counter-increment:s;position:relative;padding-left:30px;font-size:15px;color:var(--soft)}
 .steps li::before{content:counter(s);position:absolute;left:0;top:0;font:800 18px/1.4 var(--num);color:var(--or)}
 .steps b{color:var(--ink);font-weight:600}
-.rules{margin:24px 8px 0;font-size:14px;color:var(--soft);max-width:80ch}
+.rules{margin:20px 8px 0;font-size:14px;color:var(--soft);max-width:80ch}
 .done-h{font-size:22px;margin:56px 0 16px}
 .dl{list-style:none;margin:0;padding:0 clamp(20px,3vw,32px);background:var(--panel);border:1px solid var(--edge);border-radius:16px}
 .dl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:16px 0;align-items:center}
@@ -202,3 +202,4 @@
 @media (prefers-reduced-motion:reduce){.strip{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.belt{animation:none}}
 .wimg{display:block;width:100%;max-width:420px;height:auto;margin-top:32px;border-radius:16px;border:1px solid var(--edge);box-shadow:var(--lift)}
 @media(max-width:900px){.wimg{max-width:320px}}
+.suffer{padding-bottom:clamp(32px,4vw,56px)}
