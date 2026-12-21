@@ -34,7 +34,7 @@ const live = Promise.race([
   new Promise(r => setTimeout(() => r(null), 2500))
 ]);
 Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), live]).then(([D, L]) => {
-  if (L && typeof L.raised === 'number' && !demo) D.settings.raised = Math.max(L.raised, 0);
+  if (L && typeof L.raised === 'number' && !demo) { D.settings.raised = Math.max(L.raised, 0); D._donations = L.donations; }
   render(D);
 }).catch(() => {
   $('dayLabel').textContent = 'Could not load the latest numbers. Refresh to try again.';
@@ -91,6 +91,12 @@ function render(D) {
   const grow = (el, frac) => el && requestAnimationFrame(() => requestAnimationFrame(() => el.style.transform = `scaleX(${Math.min(1, Math.max(0, frac))})`));
   grow($('fill'), total / S.target);
   grow($('mbar'), S.raised / S.goal);
+  grow($('hbar'), S.raised / S.goal);
+  $('hRaised').textContent = gbp(S.raised);
+  $('hOf').textContent = `of ${gbp(S.goal)}` + (D._donations ? `, from ${D._donations} ${D._donations === 1 ? 'donation' : 'donations'}` : '');
+  const nextM = (D.milestones || []).filter(m => S.raised < m.amount).sort((a, b) => a.amount - b.amount)[0];
+  if (nextM) $('hNext').innerHTML = `<b>${gbp(nextM.amount)}</b> unlocks: ${esc(nextM.text.split('. ')[0].replace(/\.$/, ''))}.`;
+  else if (S.raised >= S.goal) $('hNext').textContent = 'Target hit. Thank you. Anything extra still goes to the charity.';
 
   // ---------- crew ----------
   const ranked = total ? [...R].sort((a, b) => b.total - a.total) : R;
@@ -228,6 +234,7 @@ function render(D) {
   const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
   const copy = async () => { try { await navigator.clipboard.writeText(shareUrl); toast('Link copied'); } catch { toast('Copy the link from your address bar'); } };
   $('copy').addEventListener('click', copy);
+  $('share3').addEventListener('click', () => { if (navigator.share) navigator.share({ title: 'More Than a Metre', text: shareText, url: shareUrl }).catch(() => {}); else copy(); });
   $('share2').addEventListener('click', () => { if (navigator.share) navigator.share({ title: 'More Than a Metre', text: shareText, url: shareUrl }).catch(() => {}); else copy(); });
   const socials = [['Instagram', S.instagram], ['TikTok', S.tiktok]].filter(s => s[1]);
   $('follow').innerHTML = socials.map(([n, u]) => `<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('');

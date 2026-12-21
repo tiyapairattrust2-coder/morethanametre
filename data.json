@@ -49,7 +49,8 @@
   ],
   "cox": {
     "name": "Justin",
-    "bio": "Filming, editing, socials and logistics."
+    "bio": "Filming, editing, socials and logistics.",
+    "photo": "images/team/justin-1.jpg"
   },
   "log": [],
   "updates": [],
@@ -96,6 +97,10 @@
     {
       "src": "images/team/trust-1.jpg",
       "alt": "Trust"
+    },
+    {
+      "src": "images/team/justin-1.jpg",
+      "alt": "Justin"
     },
     {
       "src": "images/team/michael-2.jpg",
