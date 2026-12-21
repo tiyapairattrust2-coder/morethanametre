@@ -16,7 +16,15 @@ const sample = () => ({
   updates: [{ day: 1, title: 'Day one done', text: 'Sample entry. A two-line summary of the day goes here.', link: '#' }]
 });
 
-fetch('data.json?v=' + Date.now()).then(r => r.json()).then(render).catch(() => {
+// Live JustGiving total (via /api/raised). Falls back to the number saved in the admin page.
+const live = Promise.race([
+  fetch('/api/raised').then(r => r.ok ? r.json() : null).catch(() => null),
+  new Promise(r => setTimeout(() => r(null), 2500))
+]);
+Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), live]).then(([D, L]) => {
+  if (L && typeof L.raised === 'number' && !/demo/.test(location.search)) D.settings.raised = Math.max(L.raised, 0);
+  render(D);
+}).catch(() => {
   $('dayLabel').textContent = 'Could not load the latest numbers. Refresh to try again.';
 });
 
