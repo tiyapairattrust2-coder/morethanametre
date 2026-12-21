@@ -72,15 +72,23 @@ function render(D) {
   run(total * 1000, 1800, v => $('m').innerHTML = pad(v));
   $('unit').textContent = `metres rowed so far, out of ${full}` + (total ? '' : '. Day 1 is coming.');
 
-  let label = done >= S.days ? 'Challenge complete' : done ? `Day ${done} of ${S.days}` : 'Starting soon';
-  if (!done && S.start) {
-    const [y, mo, d] = S.start.split('-').map(Number);
-    const s = new Date(y, mo - 1, d), now = new Date(); now.setHours(0, 0, 0, 0);
-    const diff = Math.round((s - now) / 864e5);
-    const when = new Intl.DateTimeFormat('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}).format(s);
-    label = diff > 1 ? `Starts ${when}` : diff === 1 ? 'Starts tomorrow' : diff === 0 ? 'Day 1 is today' : label;
+  // countdown to Day 1 (midnight UK time), then the day count once we've started
+  const lab = $('dayLabel');
+  if (done >= S.days) lab.innerHTML = '<span class="cd-l">Challenge complete. Thank you.</span>';
+  else if (done) lab.innerHTML = `<span class="cd-l">Day ${done} of ${S.days} done</span><span class="cd-sep"></span><span class="cd-t"><span><b>${f1(left / Math.max(1, daysLeft))}</b><i>km a day to finish</i></span></span>`;
+  else if (S.start) {
+    const [y, mo, d] = S.start.split('-').map(Number), t0 = Date.UTC(y, mo - 1, d);
+    const two = n => String(n).padStart(2, '0');
+    const tick = () => {
+      const ms = t0 - Date.now();
+      if (ms <= 0) { lab.innerHTML = '<span class="cd-l">Day 1 is today</span>'; return false; }
+      const sec = Math.floor(ms / 1000), D = Math.floor(sec / 86400), H = Math.floor(sec / 3600) % 24, M = Math.floor(sec / 60) % 60, Sx = sec % 60;
+      lab.innerHTML = `<span class="cd-l">Day 1 starts in</span><span class="cd-t"><span><b>${two(D)}</b><i>days</i></span><span><b>${two(H)}</b><i>hrs</i></span><span><b>${two(M)}</b><i>min</i></span><span><b>${two(Sx)}</b><i>sec</i></span></span>`;
+      return true;
+    };
+    if (tick() && !reduce) { const h = setInterval(() => { if (!tick()) clearInterval(h); }, 1000); }
+    lab.setAttribute('aria-label', `Day 1 starts ${new Intl.DateTimeFormat('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}).format(new Date(y, mo - 1, d))}`);
   }
-  $('dayLabel').textContent = label;
   if (S.charity) $('lede').textContent = `We’re rowing on ergs over the Christmas holidays, each from wherever we are, to raise ${gbp(S.goal)} for ${S.charity}, a mental health charity.`;
   $('left').textContent = f1(left);
   $('daysLeft').textContent = daysLeft;
@@ -171,14 +179,11 @@ function render(D) {
       lineChart(svg, { xMax: S.days, xMin: 1, yMin: Math.floor(Math.min(...all) / 10) * 10 - 10, yMax: Math.ceil(Math.max(...all) / 10) * 10 + 10, yFmt: mmss, series, dots: true });
     }});
   }
-  if (blocks.length) {
+  if (blocks.length && $('charts')) {
     $('charts').innerHTML = blocks.map(b => `<div class="chart-blk rv" id="${b.id}"><h3>${b.title}</h3><p class="cap">${b.cap}</p><svg role="img" aria-label="${b.title} chart"></svg></div>`).join('');
     const draws = blocks.map(b => () => b.draw($(b.id).querySelector('svg')));
     draws.forEach(f => f());
     let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) > 40) { w = innerWidth; draws.forEach(f => f()); } });
-  } else {
-    $('stats').hidden = true;
-    document.querySelector('nav a[href="#stats"]')?.remove();
   }
 
   // ---------- milestones and challenges ----------

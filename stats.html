@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stats, More Than a Metre</title>
+<meta name="description" content="Every metre, minute and split from More Than a Metre: four students rowing 600km in 15 days for mental health.">
+<meta name="theme-color" content="#041635">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+:root{--panel:#06193d;--edge:rgba(243,238,230,.08);--lift:inset 0 1px 0 rgba(243,238,230,.05),0 24px 48px -24px rgba(0,0,0,.45);
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:16px;box-shadow:var(--lift);padding:clamp(22px,3vw,32px)}
+.top{padding:clamp(48px,6vw,88px) 0 32px}
+.top h1{font-size:clamp(40px,6vw,80px);letter-spacing:-.045em}
+.top p{color:var(--soft);margin-top:14px;max-width:56ch}
+.blk{padding:clamp(40px,5vw,64px) 0 0}
+.blk>h2{font-size:clamp(26px,3vw,36px)}
+.blk>.sub{color:var(--soft);margin:8px 0 24px;max-width:60ch;font-size:16px}
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{padding:22px 24px}
+.tile b{display:block;font:900 clamp(34px,3.6vw,50px)/.9 var(--num);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tile small{display:block;margin-top:10px;color:var(--soft);font-size:14px}
+.tile.big{grid-column:span 2}
+.tile.big b{font-size:clamp(56px,7vw,88px);color:var(--or)}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.big{grid-column:1/-1}.tile{padding:18px}}
+/* how far is that */
+.far{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0}
+.far div{padding:18px 4px;border-top:1px solid var(--edge)}
+.far b{font:800 34px/1 var(--num);font-variant-numeric:tabular-nums}
+.far span{display:block;color:var(--soft);font-size:14px;margin-top:6px}
+/* chart panels */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.cp h3{font-size:19px}.cp .cap{color:var(--soft);font-size:14px;margin-top:4px}
+.cp svg{display:block;width:100%;overflow:visible;margin-top:18px}
+.cp svg text{font:500 12px var(--sans);fill:var(--soft)}
+.cp svg .v{font:600 13px var(--sans);fill:var(--ink)}
+.cp svg .nm{font:600 13px var(--sans);fill:var(--ink)}
+.cp svg .grid{stroke:var(--edge)}
+.cp svg .tgt{stroke:var(--or);stroke-width:1.5;stroke-dasharray:5 5;fill:none}
+.cp svg .ln{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cp svg .hit{fill:transparent;cursor:crosshair}
+.cp svg .xh{stroke:var(--soft);stroke-width:1;opacity:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.rbtn{margin-top:16px}
+/* heatmap */
+.hm{display:grid;gap:3px;margin-top:18px;align-items:center}
+.hm .h{font-size:12px;color:var(--soft);text-align:center}
+.hm .n{font-size:14px;font-weight:500;padding-right:10px;white-space:nowrap}
+.hm .c{height:34px;border-radius:4px;background:var(--edge);min-width:0}
+.hm .c.fut{background:none;box-shadow:inset 0 0 0 1px var(--edge)}
+.hm .c:hover{outline:2px solid var(--ink);outline-offset:1px}
+.scale{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--soft)}
+.scale span{display:inline-flex;gap:3px}.scale i{width:14px;height:14px;border-radius:3px;display:inline-block}
+/* awards */
+.aw{list-style:none;margin:0;padding:0 clamp(22px,3vw,32px)}
+.aw li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline;padding:18px 0}
+.aw li+li{border-top:1px solid var(--edge)}
+.aw h3{font-size:18px}.aw p{color:var(--soft);font-size:14px;margin-top:4px}
+.aw b{font:800 30px/1 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* table */
+details{margin-top:16px}
+summary{cursor:pointer;color:var(--soft);font-size:15px}
+summary:hover{color:var(--ink)}
+.tw{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--edge);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--soft);font-weight:500}
+/* empty */
+.empty{padding:28px 32px}
+.empty h2{font-size:26px}.empty p{color:var(--soft);margin-top:10px;max-width:60ch}
+.empty .btn{margin-top:20px}
+/* tooltip */
+.tip{position:fixed;z-index:60;pointer-events:none;background:#0b2350;border:1px solid var(--hair2);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;box-shadow:0 12px 30px rgba(0,0,0,.4);opacity:0;transition:opacity .12s;max-width:240px}
+.tip.on{opacity:1}
+.tip b{font-weight:600}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.tip .r{display:flex;justify-content:space-between;gap:14px}
+main{padding-bottom:96px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo" id="demo" hidden>Sample numbers, for preview only.</div>
+<nav aria-label="Main"><div class="wrap">
+  <a href="./" aria-label="More Than a Metre home"><img class="lg-d" src="assets/logo-dark.png" alt="" width="41" height="26"></a>
+  <div class="links"><a href="./#crew">Crew</a><a href="./#why">Why</a><a href="stats.html" aria-current="page">Stats</a><a href="./#challenges">Challenges</a><a href="./#diary">Diary</a></div>
+  <a class="talk" href="./#support">Need to talk?</a>
+  <a class="btn navd" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate</a>
+</div><div class="progress" id="prog" aria-hidden="true"></div></nav>
+
+<main id="main"><div class="wrap">
+  <header class="top">
+    <h1>The numbers</h1>
+    <p id="intro">Every metre, minute and split from the challenge, updated as each of us logs a session.</p>
+  </header>
+  <div id="out"></div>
+</div></main>
+
+<footer><div class="wrap">
+  <img class="lg-d" src="assets/logo-dark.png" alt="More Than a Metre" width="47" height="30">
+  <p translate="no">Make Distance Make a Difference.</p>
+  <div class="soc"><a href="./">Back to the challenge</a><a href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate</a></div>
+</div></footer>
+<div class="dock"><a class="btn navd" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate</a><a class="btn ghost" href="./">Home</a></div>
+<div class="tip" id="tip" role="status"></div>
+<script src="assets/stats.js"></script>
+</body>
+</html>
