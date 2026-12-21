@@ -121,6 +121,15 @@ function render(D) {
     ghosts();
   }
 
+  // crew photo strip: the set is repeated twice so the loop is seamless
+  const strip = (D.strip || []).filter(x => x.src);
+  if (strip.length) {
+    const one = strip.map(x => `<img src="${esc(x.src)}" alt="${esc(x.alt || 'One of the crew')}" loading="lazy" decoding="async">`).join('');
+    $('belt').innerHTML = one + one.replace(/alt="[^"]*"/g, 'alt="" aria-hidden="true"');
+    $('belt').style.setProperty('--dur', Math.max(30, strip.length * 7) + 's');
+    $('strip').hidden = false;
+  }
+
   // ---------- why ----------
   if (S.charity) $('charity').innerHTML = `<b>${esc(S.charity)}</b>${S.charityNumber ? `<small>Registered charity ${esc(S.charityNumber)}</small>` : ''}<p>${esc(S.charityWhat || '')} Donations go through JustGiving straight to them.</p>`;
   if (S.photo) { $('photoImg').src = S.photo; $('photoImg').alt = S.photoCaption || 'The More Than a Metre team'; $('photoCap').textContent = S.photoCaption || ''; $('photo').hidden = false; }

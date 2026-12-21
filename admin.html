@@ -189,6 +189,10 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or)}
       <p class="hint">Names, personal targets, bios and photos. A photo fades in behind each name on the main page when someone hovers over it. Portrait photos work best. Targets should add up to the team target.</p>
       <div id="teamList"></div>
       <p class="hint" id="teamSum"></p>
+      <h2 style="margin-top:48px">Photo strip</h2>
+      <p class="hint">The photos that drift across the top of the crew section. Fun ones of you lot, any shape. Write who’s in each one, so people using screen readers know.</p>
+      <label class="btn sm" style="cursor:pointer">Add photos<input id="stripFiles" type="file" accept="image/*" multiple hidden></label>
+      <div class="pics" id="stripList" style="margin-top:20px"></div>
     </section>
 
     <section class="pane" id="p-display" hidden>
@@ -216,7 +220,7 @@ const OWNER = 'tiyapairattrust2-coder', REPO = 'morethanametre', BRANCH = 'main'
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let token = '', D = null, sha = '', pending = [], teamPending = {}, dirty = false;
+let token = '', D = null, sha = '', pending = [], teamPending = {}, stripPending = [], dirty = false;
 
 const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} } };
 const gh = async (path, opt = {}) => {
@@ -227,7 +231,7 @@ const gh = async (path, opt = {}) => {
 const b64 = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
 const status = (msg, cls = '') => { $('st').textContent = msg; $('st').className = 'st ' + cls; };
-const mark = () => { dirty = true; const np = pending.length + Object.keys(teamPending).length; status(`Unsaved changes${np ? ` (${np} photo${np > 1 ? 's' : ''} to upload)` : ''}.`); $('save').classList.add('dirty'); };
+const mark = () => { dirty = true; const np = pending.length + Object.keys(teamPending).length + stripPending.length; status(`Unsaved changes${np ? ` (${np} photo${np > 1 ? 's' : ''} to upload)` : ''}.`); $('save').classList.add('dirty'); };
 const parseTime = v => { v = String(v || '').trim(); if (!v) return 0; if (v.includes(':')) { const p = v.split(':').map(Number); return p.length === 3 ? p[0] * 60 + p[1] + p[2] / 60 : p[0] + p[1] / 60; } return +v || 0; };
 const fmtTime = m => { if (!m) return ''; const s = Math.round(m * 60); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const split = (km, min) => km && min ? fmtTime(min * 60 / (km * 2) / 60) : '';
@@ -238,7 +242,7 @@ async function signIn(t) {
   try {
     const f = await gh(`/contents/data.json?ref=${BRANCH}`);
     sha = f.sha; D = JSON.parse(unb64(f.content));
-    D.settings.show ||= {}; D.log ||= []; D.updates ||= []; D.gallery ||= []; D.milestones ||= []; D.challenges ||= {}; D.challenges.menu ||= []; D.challenges.log ||= [];
+    D.settings.show ||= {}; D.strip ||= []; D.log ||= []; D.updates ||= []; D.gallery ||= []; D.milestones ||= []; D.challenges ||= {}; D.challenges.menu ||= []; D.challenges.log ||= [];
     store.set('mtam_token', t);
     $('login').hidden = true; $('app').hidden = false; $('bar').hidden = false; $('out').hidden = false;
     fill(); status('Loaded the latest version of the site.');
@@ -267,7 +271,7 @@ function fill() {
   const map = { sStart: 'start', sDays: 'days', sTarget: 'target', sGoal: 'goal', sRaised: 'raised', sJg: 'justgiving', sIg: 'instagram', sTt: 'tiktok', sCh: 'charity', sChN: 'charityNumber', sChW: 'charityWhat' };
   for (const [id, k] of Object.entries(map)) { const el = $(id); el.value = S[k] ?? ''; el.oninput = () => { S[k] = el.type === 'number' ? (+el.value || 0) : el.value.trim(); if (k === 'raised') $('tRaised').value = el.value; if (k === 'days') fillToday(); mark(); }; }
   document.querySelectorAll('[data-s]').forEach(c => { c.checked = S.show[c.dataset.s] !== false; c.onchange = () => { S.show[c.dataset.s] = c.checked; mark(); }; });
-  fillTeam(); fillToday(); fillLog(); fillDiary(); fillPics(); fillMs(); fillCh();
+  fillTeam(); fillStrip(); fillToday(); fillLog(); fillDiary(); fillPics(); fillMs(); fillCh();
 }
 
 const personOf = who => who === 'c' ? D.cox : D.rowers[+who.slice(1)];
@@ -282,6 +286,23 @@ async function shrink(f, max) {
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   return new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
 }
+function fillStrip() {
+  const all = [...D.strip.map((x, i) => ({ ...x, k: 's' + i })), ...stripPending.map((x, i) => ({ src: x.url, alt: x.alt, k: 'p' + i }))];
+  $('stripList').innerHTML = all.length ? all.map(x => `<div class="pic"><img src="${esc(x.src)}" alt=""><input data-sk="${x.k}" placeholder="Who’s in it" value="${esc(x.alt)}"><div class="acts"><button class="btn del sm" type="button" data-sdel="${x.k}">Remove</button></div></div>`).join('') : '<p class="hint">No photos yet.</p>';
+  const item = k => k[0] === 's' ? D.strip[+k.slice(1)] : stripPending[+k.slice(1)];
+  $('stripList').querySelectorAll('input').forEach(el => el.oninput = () => { item(el.dataset.sk).alt = el.value; mark(); });
+  $('stripList').querySelectorAll('[data-sdel]').forEach(b => b.onclick = () => {
+    if (!confirmInline(b, 'Remove this photo from the strip?')) return;
+    const k = b.dataset.sdel; (k[0] === 's' ? D.strip : stripPending).splice(+k.slice(1), 1); mark(); fillStrip();
+  });
+}
+$('stripFiles').onchange = async e => {
+  for (const f of e.target.files) {
+    try { const blob = await shrink(f, 1100); stripPending.push({ blob, url: URL.createObjectURL(blob), alt: '' }); }
+    catch { status(`Couldn’t read ${f.name}. Try exporting it as a JPEG.`, 'err'); }
+  }
+  e.target.value = ''; mark(); fillStrip();
+};
 function fillTeam() {
   const sum = () => { const t = D.rowers.reduce((a, r) => a + (+r.target || 0), 0); $('teamSum').textContent = `Targets add up to ${t}km${t === D.settings.target ? '.' : `. The team target is ${D.settings.target}km.`}`; };
   $('teamList').innerHTML = D.rowers.map((r, i) => `<div class="card"><h3>Rower ${i + 1}</h3><div class="g3"><div class="f"><label>Name</label><input data-r="${i}" data-k="name" value="${esc(r.name)}"></div><div class="f"><label>Target (km)</label><input data-r="${i}" data-k="target" type="number" min="0" value="${esc(r.target)}"></div></div><div class="f"><label>Bio</label><input data-r="${i}" data-k="bio" value="${esc(r.bio)}"></div>${photoField('r' + i, r)}</div>`).join('')
@@ -434,10 +455,18 @@ $('save').onclick = async () => {
       await gh(`/contents/${src}`, { method: 'PUT', body: JSON.stringify({ message: `Add photo of ${p.name}`, content: btoa(s), branch: BRANCH }) });
       p.photo = src; delete teamPending[who];
     }
+    for (let k = 0; k < stripPending.length; k++) {
+      const p = stripPending[k], src = `images/team/strip-${Date.now().toString(36)}${k}.jpg`;
+      status(`Uploading strip photo ${k + 1} of ${stripPending.length}…`);
+      const buf = new Uint8Array(await p.blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      await gh(`/contents/${src}`, { method: 'PUT', body: JSON.stringify({ message: 'Add strip photo', content: btoa(s), branch: BRANCH }) });
+      D.strip.push({ src, alt: p.alt });
+    }
+    stripPending = [];
     status('Saving…');
     const res = await gh('/contents/data.json', { method: 'PUT', body: JSON.stringify({ message: 'Update site data from admin', content: b64(JSON.stringify(D, null, 2) + '\n'), sha, branch: BRANCH }) });
     sha = res.content.sha; dirty = false; $('save').classList.remove('dirty');
-    status('Saved. The live site updates in about 30 seconds.', 'ok'); fillPics(); fillTeam();
+    status('Saved. The live site updates in about 30 seconds.', 'ok'); fillPics(); fillTeam(); fillStrip();
   } catch (e) {
     status(e.status === 409 ? 'Someone else saved in the meantime. Copy anything you typed, then refresh this page and redo it.' : e.status === 401 ? 'Your token has expired. Sign out and sign in with a new one.' : 'Save failed: ' + e.message, 'err');
   } finally { $('save').disabled = false; }

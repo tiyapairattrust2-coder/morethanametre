@@ -25,17 +25,20 @@
     {
       "name": "Trust",
       "target": 150,
-      "bio": "larp larp larp sahur"
+      "bio": "larp larp larp sahur",
+      "photo": "images/team/trust-1.jpg"
     },
     {
       "name": "James",
       "target": 150,
-      "bio": "Rowing camp over summer."
+      "bio": "Rowing camp over summer.",
+      "photo": "images/team/james-1.jpg"
     },
     {
       "name": "Michael",
       "target": 150,
-      "bio": "11.3s 100m, but can he row? Probably not."
+      "bio": "11.3s 100m, but can he row? Probably not.",
+      "photo": "images/team/michael-1.jpg"
     },
     {
       "name": "Jeffrey",
@@ -77,5 +80,43 @@
       }
     ],
     "log": []
-  }
+  },
+  "strip": [
+    {
+      "src": "images/team/trust-1.jpg",
+      "alt": "Trust"
+    },
+    {
+      "src": "images/team/michael-1.jpg",
+      "alt": "Michael"
+    },
+    {
+      "src": "images/team/james-1.jpg",
+      "alt": "James"
+    },
+    {
+      "src": "images/team/crew-2.jpg",
+      "alt": "One of the crew"
+    },
+    {
+      "src": "images/team/trust-2.jpg",
+      "alt": "Trust"
+    },
+    {
+      "src": "images/team/michael-2.jpg",
+      "alt": "Michael"
+    },
+    {
+      "src": "images/team/james-jeffrey.jpg",
+      "alt": "James and Jeffrey"
+    },
+    {
+      "src": "images/team/crew-3.jpg",
+      "alt": "One of the crew"
+    },
+    {
+      "src": "images/team/michael-3.jpg",
+      "alt": "Michael"
+    }
+  ]
 }
