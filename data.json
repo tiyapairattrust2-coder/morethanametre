@@ -57,6 +57,12 @@
   "gallery": [],
   "milestones": [
     {
+      "amount": 250,
+      "text": "We play Krillion on camera. Any answer that isn't a deep cut, whoever said it rows an extra 1km.",
+      "done": false,
+      "link": ""
+    },
+    {
       "amount": 500,
       "text": "Justin rows 5k. This CHUD won't help us, it's up to you guys to make him help.",
       "done": false,
