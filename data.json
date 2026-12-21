@@ -43,13 +43,13 @@
     {
       "name": "Jeffrey",
       "target": 150,
-      "bio": "Dude, I have rowed like 2 times in my life.",
+      "bio": "“Dude, I have rowed like 2 times in my life.”",
       "photo": "images/team/jeffrey-2.jpg"
     }
   ],
   "cox": {
     "name": "Justin",
-    "bio": "Filming, editing, socials and logistics.",
+    "bio": "Just happy to be here.",
     "photo": "images/team/justin-1.jpg"
   },
   "log": [],
