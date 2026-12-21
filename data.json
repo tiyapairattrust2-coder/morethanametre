@@ -43,7 +43,8 @@
     {
       "name": "Jeffrey",
       "target": 150,
-      "bio": "Dude, I have rowed like 2 times in my life."
+      "bio": "Dude, I have rowed like 2 times in my life.",
+      "photo": "images/team/jeffrey-1.jpg"
     }
   ],
   "cox": {
@@ -67,16 +68,6 @@
         "price": 20,
         "title": "Dress us",
         "text": "Choose what one of the four of us wears for a session. Who doesn’t wanna see Michael rowing in a Christmas sweater?"
-      },
-      {
-        "price": 30,
-        "title": "Sprint on call",
-        "text": "Pick a guy. They’ll do a 500m all-out sprint before their 10k."
-      },
-      {
-        "price": 40,
-        "title": "Head to head",
-        "text": "Pick any two of us chuds, and we’ll race 500m against each other."
       }
     ],
     "log": []
@@ -95,8 +86,8 @@
       "alt": "James"
     },
     {
-      "src": "images/team/crew-2.jpg",
-      "alt": "One of the crew"
+      "src": "images/team/jeffrey-1.jpg",
+      "alt": "Jeffrey"
     },
     {
       "src": "images/team/trust-2.jpg",
@@ -111,8 +102,8 @@
       "alt": "James and Jeffrey"
     },
     {
-      "src": "images/team/crew-3.jpg",
-      "alt": "One of the crew"
+      "src": "images/team/james-2.jpg",
+      "alt": "James"
     },
     {
       "src": "images/team/michael-3.jpg",
