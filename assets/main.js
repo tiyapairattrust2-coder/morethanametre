@@ -6,6 +6,7 @@ const nf1 = new Intl.NumberFormat('en-GB', {minimumFractionDigits: 1, maximumFra
 const f1 = n => nf1.format(n);
 const gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var boatTo = () => {};   // set by boat(); called once the distance is known
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const demo = /demo/.test(location.search);
@@ -98,6 +99,7 @@ function render(D) {
   const km = n => (Number.isInteger(+n.toFixed(1)) ? Math.round(n) : f1(n)) + 'km';
   togo.set([left ? `${km(left)} to go` : `${S.target}km done`]);
   document.querySelector('.deck').style.setProperty('--at', Math.min(1, total / S.target));
+  boatTo(Math.min(1, total / S.target));
   $('pace').textContent = !left ? `We rowed ${km(total)}. Never again.`
     : done ? `${km(total)} rowed. ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left, so that’s ${km(left / Math.max(1, daysLeft))} a day between us.`
     : `One erg each, over the Christmas holidays. That’s ${km(left / Math.max(1, daysLeft))} a day between us, and some of us have never rowed.`;
@@ -299,10 +301,61 @@ function boat() {
     p('#8f9bbb', 56, 8, 4, 7); p('#d9a27a', 56, 4, 4, 4); p('#ef6005', 56, 3, 5, 2);                        // Justin
     p('#f3eee6', 1, 15, 62, 1); p('#ef6005', 3, 16, 58, 1); p('#ef6005', 6, 17, 52, 1);
   };
-  draw(3); if (reduce) return;
-  const T = [260, 170, 240, 520]; let f = 0, id = 0, on = false;
-  const go = () => { draw(f); id = setTimeout(() => { f = (f + 1) % 4; go(); }, T[f]); };
-  new IntersectionObserver(e => { on = e.at(-1).isIntersecting; clearTimeout(id); if (on) go(); }).observe(c);
+  draw(3);
+  // stroke speed: normal, quicker while the boat rows in, quickest when Justin shouts
+  const T = [260, 170, 240, 520]; let f = 0, id = 0, on = false, pace = 1;
+  const go = () => { draw(f); id = setTimeout(() => { f = (f + 1) % 4; go(); }, T[f] / pace); };
+  if (!reduce) new IntersectionObserver(e => { on = e.at(-1).isIntersecting; clearTimeout(id); if (on) go(); }).observe(c);
+
+  // ---------- rows in from the left, then along the course to however far we've got ----------
+  const deck = c.closest('.deck'); let target = null, started = false;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const run = () => {
+    started = true;
+    if (reduce) { deck.style.setProperty('--bat', target); deck.style.setProperty('--enter', '0%'); return; }
+    const dur = 1700 + 2600 * target, t0 = performance.now(); pace = 1.8;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = ease(p), entry = Math.min(1, p / .45);
+      deck.style.setProperty('--enter', `${(-160 * (1 - ease(entry))).toFixed(2)}%`);   // glides in from off screen to the 0 mark
+      deck.style.setProperty('--bat', (target * e).toFixed(4));                           // then on to today's distance
+      if (p < 1) requestAnimationFrame(step); else pace = 1;
+    };
+    requestAnimationFrame(step);
+  };
+  deck.style.setProperty('--enter', reduce ? '0%' : '-160%');
+  boatTo = v => { target = v; if (!started) run(); else deck.style.setProperty('--bat', v); };
+
+  // ---------- hover a rower to see who it is; click Justin and he shouts ----------
+  const WHO = ['Trust', 'James', 'Michael', 'Jeffrey'], course = c.parentElement;
+  const tag = document.createElement('div'); tag.className = 'who'; course.append(tag);
+  const SHOUTS = ['FASTER!', 'PULL!', 'COME ON LADS!', 'LEGS! LEGS! LEGS!', 'HARDER!', 'ROW!!', 'IS THAT ALL YOU GOT?', '10 MORE!', 'STOP CRYING. ROW.', 'I CAN SEE YOU SLACKING'];
+  let last = -1, shouting = 0;
+  const who = ev => {
+    const r = c.getBoundingClientRect(), gx = (ev.clientX - r.left) / r.width * 64, gy = (ev.clientY - r.top) / r.height * 24;
+    if (gy < 0 || gy > 16) return null;
+    if (gx >= 54 && gx < 62) return { name: 'Justin', cox: true, mid: 58 };
+    for (let i = 0; i < 4; i++) { const X = 8 + i * 12; if (gx >= X - 2 && gx < X + 9) return { name: WHO[i], mid: X + 2 }; }
+    return null;
+  };
+  const show = (text, mid, loud) => {
+    const r = c.getBoundingClientRect(), b = course.getBoundingClientRect();
+    tag.textContent = text; tag.classList.toggle('shout', !!loud); tag.classList.add('on');
+    tag.style.left = `${r.left - b.left + mid / 64 * r.width}px`; tag.style.top = `${r.top - b.top}px`;
+  };
+  const hide = () => { if (!shouting) tag.classList.remove('on'); };
+  c.addEventListener('pointermove', ev => {
+    const m = who(ev); c.classList.toggle('cox', !!m?.cox);
+    if (shouting) return; m ? show(m.name, m.mid) : hide();
+  });
+  c.addEventListener('pointerleave', () => { c.classList.remove('cox'); hide(); });
+  c.addEventListener('click', ev => {
+    const m = who(ev); if (!m) return;
+    if (!m.cox) { show(m.name, m.mid); return; }                       // on a phone, tapping a rower names them
+    let k; do { k = Math.floor(Math.random() * SHOUTS.length); } while (k === last); last = k;
+    clearTimeout(shouting); show(SHOUTS[k], 58, true);
+    pace = 2.6; if (!reduce && on) { clearTimeout(id); go(); }          // the crew panics and speeds up
+    shouting = setTimeout(() => { shouting = 0; pace = 1; tag.classList.remove('on', 'shout'); }, 1400);
+  });
 }
 
 // ---------- how far you have scrolled, in real metres ----------
