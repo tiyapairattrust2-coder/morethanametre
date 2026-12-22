@@ -54,7 +54,7 @@ const togo = Kit.stretch($('togo'), { max: 240, grow: .6 }), pot = Kit.stretch($
 Kit.stretch($('slA'), { max: innerHeight * .4, grow: 0 }); Kit.stretch($('slB'), { max: innerHeight * .4, grow: 0 });
 const slogan = $('slogan'), wipe = Kit.reveal(slogan, { under: 'navy', size: 1.25 });
 if (!wipe?.live) slogan.classList.add('both');
-Kit.smooth(); boat(); hook(); document.fonts?.ready.then(hook);
+Kit.smooth(); boat(); erg(); hook(); document.fonts?.ready.then(hook);
 
 function render(D) {
   const S = D.settings;
@@ -200,7 +200,7 @@ function render(D) {
     $('jg').textContent = 'JustGiving coming soon'; $('jg').setAttribute('aria-disabled', 'true');
     if (S.instagram) document.querySelectorAll('.primary').forEach(a => Object.assign(a, { href: S.instagram, textContent: 'Follow for Day 1', target: '_blank', rel: 'noopener' }));
   }
-  if (S.charity) $('fine').textContent = `Donations go through JustGiving straight to ${S.charity}${S.charityNumber ? `, registered charity ${S.charityNumber}` : ''}. We never handle the money. This is our entry for Eton College’s Social Impact Challenge.`;
+  if (S.charity) $('fine').textContent = `Donations go through JustGiving straight to ${S.charity}${S.charityNumber ? `, registered charity ${S.charityNumber}` : ''}.`;
 
   const shareUrl = location.origin + location.pathname;
   const shareText = `Four of us are rowing ${S.target}km in ${S.days} days for mental health. Follow along or chip in:`;
@@ -270,7 +270,7 @@ function dares() {
 
 // ---------- join us: photos dropped on the floor. A mouse can push them about ----------
 function scatter(strip) {
-  const pick = ['justin-1', 'jeffrey-3', 'michael-2', 'james-2', 'trust-1', 'james-jeffrey'], find = k => strip.find(x => x.src.includes(`/${k}.`));
+  const pick = ['justin-1', 'jeffrey-3', 'michael-2', 'james-2', 'trust-2', 'james-jeffrey'], find = k => strip.find(x => x.src.includes(`/${k}.`));
   // only photos still in the photo strip, so taking one out in admin takes it out here too
   const set = [...new Set([...pick.map(find).filter(Boolean), ...strip])].slice(0, 6), box = $('scatter'); if (!set.length) return box.remove();
   const spot = [[0, 4, 38, -7], [33, 0, 31, 5], [59, 9, 41, -4], [3, 50, 43, 6], [41, 43, 28, -9], [62, 54, 37, 8]]; // left %, top %, width %, tilt
@@ -281,6 +281,36 @@ function scatter(strip) {
     el.addEventListener('pointermove', e => { if (from) { x = e.clientX - from[0]; y = e.clientY - from[1]; el.style.translate = `${x}px ${y}px`; } });
     for (const ev of ['pointerup', 'pointercancel']) el.addEventListener(ev, () => { from = null; el.classList.remove('up'); });
   }
+}
+
+// ---------- one rower on an erg, drawn on a 48 by 24 grid, rowing slowly ----------
+function erg() {
+  const c = $('erg'); if (!c) return; const x = c.getContext('2d');
+  const NAVY = '#041635', SHIRT = '#ef6005', SKIN = '#d9a27a', HAIR = '#2a1d16', LEG = '#4a5672';
+  const p = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(X), Math.round(Y), w, h); };
+  const line = (col, a, b, c2, d) => { const n = Math.max(Math.abs(c2 - a), Math.abs(d - b)) || 1; for (let i = 0; i <= n; i++) p(col, a + (c2 - a) * i / n, b + (d - b) * i / n); };
+  // 0 catch, 1 drive, 2 finish, 3 recovery
+  const S = [{ seat: 20, lean: 3, hand: [36, 13] }, { seat: 14, lean: 1, hand: [30, 13] }, { seat: 8, lean: -3, hand: [15, 12] }, { seat: 13, lean: 0, hand: [27, 13] }];
+  const draw = f => {
+    const s = S[f]; x.clearRect(0, 0, 48, 24);
+    p(NAVY, 3, 20, 38, 1); p(NAVY, 4, 21, 1, 2); p(NAVY, 38, 21, 1, 2);            // rail and legs
+    p(NAVY, 39, 11, 6, 9); p('#8f9bbb', 40, 12, 4, 7);                               // flywheel housing
+    p(NAVY, 41, 6, 1, 5); p(NAVY, 39, 4, 5, 3);                                      // monitor
+    p(NAVY, 34, 16, 2, 4);                                                           // foot stretcher
+    p(NAVY, s.seat - 1, 18, 5, 2);                                                   // seat
+    const hx = s.seat + 1, hy = 17, sx = hx + s.lean, sy = 9;                        // hips, shoulders
+    const kx = (hx + 34) / 2 + (f === 2 ? 0 : 1), ky = f === 2 ? 17 : 17 - (34 - hx) / 4;   // knees rise as the seat comes forward
+    line(LEG, hx, hy, kx, ky); line(LEG, kx, ky, 34, 17);                           // legs
+    for (let k = 0; k <= 8; k++) p(SHIRT, hx + (sx - hx) * k / 8 - 1, hy - k, 3, 1); // back
+    p(SKIN, sx - 1, 4, 3, 4); p(HAIR, sx - 1, 3, 4, 2);                              // head
+    line(SKIN, sx + 1, 10, s.hand[0], s.hand[1]);                                    // arms
+    line('#8f9bbb', s.hand[0], s.hand[1], 40, 14);                                   // chain
+    p(NAVY, s.hand[0] - 1, s.hand[1] - 1, 1, 3);                                     // handle
+  };
+  draw(0); if (reduce) return;
+  const T = [300, 260, 340, 700]; let f = 0, id = 0;
+  const go = () => { draw(f); id = setTimeout(() => { f = (f + 1) % 4; go(); }, T[f]); };
+  new IntersectionObserver(e => { clearTimeout(id); if (e.at(-1).isIntersecting) go(); }).observe(c);
 }
 
 // ---------- the boat: four rowers facing backwards and Justin steering, drawn on a 64 by 24 grid ----------
