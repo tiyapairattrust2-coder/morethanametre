@@ -144,7 +144,7 @@ function render(D) {
   if (S.instagram) $('joinIg').href = S.instagram;
 
   // ---------- why ----------
-  if (S.charity) $('charity').innerHTML = `<b>${esc(S.charity)}</b>${S.charityNumber ? `<small>Registered charity ${esc(S.charityNumber)}</small>` : ''}<p>${esc(S.charityWhat || '')} Donations go through JustGiving straight to them.</p>`;
+  if (S.charity) $('charity').innerHTML = `<span class="lbl">Our chosen charity</span><a class="simlink" href="https://www.sportinmind.org" target="_blank" rel="noopener"><img class="simlogo" src="images/sport-in-mind.png" alt="${esc(S.charity)}" width="631" height="200"></a>${S.charityNumber ? `<small>Registered charity ${esc(S.charityNumber)}</small>` : ''}<p>${esc(S.charityWhat || '')} Donations go through JustGiving straight to them.</p>`;
   if (S.photo) { $('photoImg').src = S.photo; $('photoImg').alt = S.photoCaption || 'The More Than a Metre team'; $('photoCap').textContent = S.photoCaption || ''; $('photo').hidden = false; }
 
   // ---------- milestones and challenges ----------
@@ -192,7 +192,7 @@ function render(D) {
   const tens = Math.ceil((S.goal - S.raised) / 10);
   pot.set([S.raised >= S.goal ? 'We did it' : `${tens} more ${tens === 1 ? 'tenner' : 'tenners'}`]);
   if (S.raised >= S.goal) $('mNote').textContent = 'We hit the target. Thank you. Anything extra still goes straight to the charity.';
-  else if (!jg) $('mNote').textContent = `Donations open as soon as our charity partner confirms. When they do, ${Math.ceil(S.goal / 10)} people giving £10 gets us there.`;
+  else if (!jg) $('mNote').textContent = `Donations open as soon as our JustGiving page is live. When it is, ${Math.ceil(S.goal / 10)} people giving £10 gets us there.`;
   else $('mNote').textContent = `That’s what gets us from ${gbp(S.raised)} to ${gbp(S.goal)}.`;
   const ext = a => Object.assign(a, { href: jg, target: '_blank', rel: 'noopener' });
   if (jg) { document.querySelectorAll('.primary, .navd').forEach(ext); ext($('jg')); }

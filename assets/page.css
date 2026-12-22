@@ -124,3 +124,6 @@ footer{display:grid;grid-template-columns:auto 1fr auto;gap:20px 40px;align-item
 
 /* a small pixel rower at the foot of the helplines column */
 #erg{display:block;width:clamp(150px,14vw,240px);image-rendering:pixelated;margin-top:28px}@media(min-width:761px){#erg{margin-top:auto;padding-top:32px}}
+
+/* chosen charity: Sport In Mind logo (used with their permission) */
+.charity .lbl{display:block;font-size:15px;color:var(--quiet);margin-bottom:10px}.charity .simlink{display:inline-block;vertical-align:middle;background:#f3eee6;padding:12px 16px}.charity .simlink:focus-visible{outline:3px solid var(--or);outline-offset:3px}.charity .simlogo{display:block;height:clamp(54px,5vw,72px);width:auto}.charity .simlink+small{display:block;margin:8px 0 0}
