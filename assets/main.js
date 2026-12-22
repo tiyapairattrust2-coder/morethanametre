@@ -150,7 +150,7 @@ function render(D) {
   const CH = D.challenges || {};
   const showMs = ms.length && show.milestones !== false, showCh = (CH.menu || []).length && show.challenges !== false;
   // one donation fills the section at a time: what one person can buy, then what everyone unlocks together
-  const give = jg ? `<a class="btn" href="${esc(jg)}" target="_blank" rel="noopener">Donate</a>` : '', big = n => `<p class="stretch pr"><span>${gbp(n)}</span></p>`;
+  const give = jg ? `<a class="btn" href="${esc(jg)}" target="_blank" rel="noopener">Donate</a>` : '', big = n => `<p class="pr">${gbp(n)}</p>`;
   const first = t => { const m = /^(.+?[.!?])\s+(.+)$/s.exec(t); return m ? [m[1], m[2]] : [t, '']; };
   const nextI = ms.findIndex(m => S.raised < m.amount);
   $('prices').innerHTML = [
@@ -252,9 +252,7 @@ function crew(people, strip, started) {
 
 // ---------- make us suffer: one at a time, with arrows, a swipe or the arrow keys ----------
 function dares() {
-  const box = $('dares'), list = $('prices'), n = list.children.length, size = () => Math.min(innerHeight * .46, 460);
-  const fits = [...list.querySelectorAll('.stretch')].map(x => Kit.stretch(x, { max: size() }));
-  addEventListener('resize', () => fits.forEach(f => f.limit(size())));
+  const box = $('dares'), list = $('prices'), n = list.children.length;
   const at = () => Math.round(list.scrollLeft / list.clientWidth), go = i => list.scrollTo({ left: ((i + n) % n) * list.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
   if (n > 1) {
     const c = document.createElement('div'), arrow = d => `<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
