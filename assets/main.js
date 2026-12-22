@@ -316,7 +316,7 @@ let metres = () => {};
     // the bar at the top is navy over navy parts of the page and ivory over the light parts
     const y = nav.getBoundingClientRect().bottom + 2, light = [...document.querySelectorAll('[data-flood], .deck')].some(x => { const b = x.getBoundingClientRect(); return b.top <= y && b.bottom > y; });
     nav.classList.toggle('light', light);
-    end.hidden = far < .05; end.textContent = `You’ve scrolled ${far.toFixed(1)} metres. We’ve got ${Math.round(Math.max(0, goal - rowed) * 1000).toLocaleString('en-GB')} to go.`;
+    end.textContent = far < .05 ? '\u00a0' : `You’ve scrolled ${far.toFixed(1)} metres. We’ve got ${Math.round(Math.max(0, goal - rowed) * 1000).toLocaleString('en-GB')} to go.`;
   };
   addEventListener('scroll', () => requestAnimationFrame(say), { passive: true });
 }
