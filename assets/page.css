@@ -16,17 +16,18 @@ section,.hero{position:relative}
 .demo{background:#ffcb2e;color:#041635;text-align:center;font-size:14px;padding:6px}
 .nm,.pr{font:800 40px/.86 var(--sans);font-stretch:62%}
 
-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:26px;height:var(--nav);padding:0 var(--gutter);background:#041635;color:#f3eee6}
+nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:26px;height:var(--nav);padding:0 var(--gutter);background:var(--nb);color:var(--nf);--nb:#041635;--nf:#f3eee6;transition:background-color .3s,color .3s}
+nav.light{--nb:#f3eee6;--nf:#041635}nav .on-light,nav.light .on-dark{display:none!important}nav.light .on-light{display:block!important}
 nav img{display:block;height:26px;width:auto}nav .links{display:flex;gap:24px;margin-left:auto;font-size:15px}
 nav a:not(.btn){text-decoration:none;padding:12px 0}nav :is(.links a,.talk):hover,nav [aria-current]{text-decoration:underline!important}
 nav .talk{font-size:15px;margin-left:12px;white-space:nowrap}nav .btn{min-height:40px;padding:0 18px;font-size:15px}
-.run{font:400 24px/1 var(--pixel);color:#ff8a3c;white-space:nowrap;transition:opacity .3s}
+.fund{display:block;width:clamp(150px,15vw,220px);color:inherit;transition:opacity .3s,visibility .3s}nav .fund{padding:0}.fund>span{display:flex;justify-content:space-between;gap:10px;font:400 22px/1 var(--pixel);white-space:nowrap}.fund i{display:block;height:8px;margin-top:5px;background:color-mix(in srgb,currentColor 24%,transparent)}.fund b{display:block;height:100%;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--ease)}.fund.off{opacity:0;visibility:hidden}
 @media(max-width:1000px){nav .links{display:none}nav .talk{margin-left:auto}nav .btn{display:none}}
-@media(max-width:600px){nav{gap:14px}.run{font-size:21px}nav .talk{font-size:14px}}
+@media(max-width:600px){nav{gap:14px}.fund{width:150px}nav .talk{font-size:14px}}
 
 /* first screen: the hook, the distance, the money. It always fills the window, and the boat rows along the join */
 .hero{display:flex;flex-direction:column;min-height:calc(100svh - var(--nav))}
-.open{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:14px;padding:clamp(12px,1.6vw,24px) var(--gutter) clamp(84px,9.4vw,150px)}
+.open{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:14px;padding:clamp(12px,1.6vw,24px) var(--gutter) clamp(84px,7vw,116px)}
 .cd{font-size:18px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.cd span{font:400 30px/1 var(--pixel);color:#ff8a3c}
 .hero h1 .k-row{line-height:.86}
 .deck{position:relative;flex:0 0 auto;background:#f3eee6;--ground:#f3eee6;--ink:#041635;--quiet:#4a5672;--line:#cfc8ba;color:#041635;padding:0 var(--gutter) clamp(22px,2.4vw,36px)}
@@ -104,7 +105,8 @@ nav .talk{font-size:15px;margin-left:12px;white-space:nowrap}nav .btn{min-height
 /* support: calm on purpose. No jokes, no movement, big numbers to tap */
 .support{padding-block:var(--beat)}.support .top{--w:5}.support h2{font:600 clamp(30px,3.2vw,46px)/1.1 var(--sans);letter-spacing:-.02em}.support .top p{margin-top:18px;font-size:18px}
 .support .lines{--at:7;--w:6}.support .lines div{padding:18px 0 20px;border-top:1px solid var(--line)}.support h3{font-size:17px}.support .lines a{font:600 clamp(28px,3vw,42px)/1.25 var(--sans);letter-spacing:-.02em;text-decoration:none}.support .lines a:hover{text-decoration:underline}.support .lines p{font-size:16px}
-@media(max-width:760px){.support>*{--at-s:1;--w-s:12}.support .lines{margin-top:36px}}
+.support .mike{--at:1;--w:5;align-self:start;width:100%;height:auto;margin-top:32px}.support .lines{grid-row:1/span 2}.support{grid-template-rows:auto 1fr}
+@media(max-width:760px){.support .lines{grid-row:auto}.support .mike{order:3;margin-top:36px}.support>*{--at-s:1;--w-s:12}.support .lines{margin-top:36px}}
 
 footer{display:grid;grid-template-columns:auto 1fr auto;gap:20px 40px;align-items:center;padding:40px var(--gutter) 48px;font-size:15px}footer .soc{display:flex;flex-wrap:wrap;gap:8px 24px}footer .small{grid-column:1/-1;max-width:80ch;color:var(--quiet)}
 @media(max-width:700px){footer{grid-template-columns:1fr}}

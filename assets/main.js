@@ -41,11 +41,11 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), live]).then
 
 // ---------- shape of the page: works before the numbers arrive ----------
 // The first screen fits the window exactly: the headline breaks into 4, 3 or 2 lines, whichever fills the space that's left.
-const LINES = [['Four of us are', 'rowing 600km', 'in 15 days for', 'mental health'], ['Four of us are rowing', '600km in 15 days', 'for mental health'], ['Four of us are rowing 600km', 'in 15 days for mental health']];
+const LINES = [['we’re rowing', '600k in 15', 'days for', 'mental health.'], ['we’re rowing 600k', 'in 15 days for', 'mental health.'], ['we’re rowing 600k in 15', 'days for mental health.']];
 const head = Kit.stretch($('h1'), { max: 200 }), hook = () => {
   const box = $('h1').parentElement, cs = getComputedStyle(box), small = innerWidth < 760;
   const room = innerHeight - 64 - document.querySelector('.deck').offsetHeight - $('dayLabel').offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 26;
-  for (const l of small ? [LINES[0]] : LINES) { head.set(l); if (head.limit(Math.max(40, room / l.length / .86)) <= room + 6 || l === LINES[2]) break; }
+  for (const l of small ? [LINES[1]] : LINES) { head.set(l); if (head.limit(Math.max(40, room / l.length / .86)) <= room + 6 || l === LINES[2]) break; }
 };
 let hw = 0; addEventListener('resize', () => { if (Math.abs(innerWidth - hw) > 2 || innerWidth > 1000) { hw = innerWidth; hook(); } });
 const raised = Kit.stretch($('hRaised'), { max: 240, grow: .6 });
@@ -107,6 +107,11 @@ function render(D) {
   raised.set([`${gbp(S.raised)} of ${gbp(S.goal)}`]);
   const from = D._donations ? `${D._donations} ${D._donations === 1 ? 'person has' : 'people have'} given so far. ` : '';
   const nextM = (D.milestones || []).filter(m => S.raised < m.amount).sort((a, b) => a.amount - b.amount)[0];
+  // the bar at the top: how far to the next thing we have to do, £250 first, then the full target
+  const step = nextM ? nextM.amount : S.goal, need = Math.max(0, step - S.raised);
+  $('fundT').innerHTML = need ? `<span>${gbp(need)} to go</span><span>${gbp(step)}</span>` : `<span>${gbp(S.raised)} raised</span>`;
+  $('fund').setAttribute('aria-label', need ? `${gbp(need)} to go until ${gbp(step)}. See what we have to do` : `${gbp(S.raised)} raised`);
+  grow($('fundB'), S.raised / step);
   const unlock = nextM ? ` <b>${gbp(nextM.amount)}</b> unlocks: ${esc(nextM.text.split('. ')[0].replace(/\.$/, ''))}.` : '';
   if (!S.raised) $('hNext').innerHTML = 'Be the first to donate.' + unlock;
   else if (nextM) $('hNext').innerHTML = from + `${gbp(nextM.amount - S.raised)} more and we have to do this on camera: ${esc(nextM.text.split('. ')[0].replace(/ on camera$/, '').replace(/\.$/, ''))}.`;
@@ -270,12 +275,14 @@ function boat() {
 // ---------- how far you have scrolled, in real metres ----------
 let metres = () => {};
 {
-  const run = $('run'), end = $('runEnd'), perM = (fine ? 96 : 155) / .0254, help = $('support'); let far = 0, rowed = 0, goal = 600;
+  const end = $('runEnd'), perM = (fine ? 96 : 155) / .0254, help = $('support'), nav = $('nav'), fund = $('fund'); let far = 0, rowed = 0, goal = 600;
   metres = (t, g) => { rowed = t; goal = g; say(); };
   const say = () => {
     far = Math.max(far, scrollY / perM);
-    run.textContent = far < .05 ? '' : far <= 1 ? `${far.toFixed(2)}m scrolled` : `${far.toFixed(2)}m. More than a metre`;
-    run.style.opacity = help.getBoundingClientRect().top < innerHeight * .6 ? 0 : 1; // not next to the helplines
+    fund.classList.toggle('off', help.getBoundingClientRect().top < innerHeight * .6); // no fundraising next to the helplines
+    // the bar at the top is navy over navy parts of the page and ivory over the light parts
+    const y = nav.getBoundingClientRect().bottom + 2, light = [...document.querySelectorAll('[data-flood], .deck')].some(x => { const b = x.getBoundingClientRect(); return b.top <= y && b.bottom > y; });
+    nav.classList.toggle('light', light);
     end.hidden = far < .05; end.textContent = `You’ve scrolled ${far.toFixed(1)} metres. We’ve got ${Math.round(Math.max(0, goal - rowed) * 1000).toLocaleString('en-GB')} to go.`;
   };
   addEventListener('scroll', () => requestAnimationFrame(say), { passive: true });
