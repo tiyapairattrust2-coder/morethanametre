@@ -131,6 +131,7 @@ function render(D) {
     r.st = `${r.total === top ? 'In the lead.' : `${f1(top - r.total)}km behind ${ranked[0].name}.`} Hit the ${minD}km minimum on ${hit} of ${done} days. Best day ${f1(r.best)}km.${split}`;
   });
   crew(people, (D.strip || []).filter(x => x.src), rowTotal);
+  scatter((D.strip || []).filter(x => x.src));
 
   // ---------- join us: guest leaderboard ----------
   const gs = [...G].sort((a, b) => b.km - a.km);
@@ -148,15 +149,16 @@ function render(D) {
   const ms = (D.milestones || []).slice().sort((a, b) => a.amount - b.amount);
   const CH = D.challenges || {};
   const showMs = ms.length && show.milestones !== false, showCh = (CH.menu || []).length && show.challenges !== false;
-  // one ladder of prices: what one person can buy, then what everyone unlocks together
+  // one donation fills the section at a time: what one person can buy, then what everyone unlocks together
+  const give = jg ? `<a class="btn" href="${esc(jg)}" target="_blank" rel="noopener">Donate</a>` : '', big = n => `<p class="stretch pr"><span>${gbp(n)}</span></p>`;
   const first = t => { const m = /^(.+?[.!?])\s+(.+)$/s.exec(t); return m ? [m[1], m[2]] : [t, '']; };
   const nextI = ms.findIndex(m => S.raised < m.amount);
   $('prices').innerHTML = [
-    ...(showCh ? CH.menu.slice().sort((a, b) => a.price - b.price).map(c => `<li><span class="pr">${gbp(c.price)}</span><div><small>If you give it</small><p class="b">${esc(c.title)}</p><p>${esc(c.text)}</p></div></li>`) : []),
+    ...(showCh ? CH.menu.slice().sort((a, b) => a.price - b.price).map(c => `<li>${big(c.price)}<div><small>If you give it</small><p class="b">${esc(c.title)}</p><p>${esc(c.text)}</p>${give}</div></li>`) : []),
     ...(showMs ? ms.map((m, k) => {
       const un = S.raised >= m.amount, [a, b] = first(m.text);
       const tag = un ? (m.done ? (m.link ? `Done. <a href="${esc(m.link)}" target="_blank" rel="noopener">Watch it</a>` : 'Done') : 'Unlocked. Coming soon on our Instagram') : k === nextI ? `If we all get there. ${gbp(m.amount - S.raised)} to go` : 'If we all get there';
-      return `<li><span class="pr">${gbp(m.amount)}</span><div><small>${tag}</small><p class="b">${esc(a)}</p>${b ? `<p>${esc(b)}</p>` : ''}${k === nextI && S.raised ? `<div class="bar"><i style="transform:scaleX(${S.raised / m.amount})"></i></div>` : ''}</div></li>`;
+      return `<li>${big(m.amount)}<div><small>${tag}</small><p class="b">${esc(a)}</p>${b ? `<p>${esc(b)}</p>` : ''}${k === nextI && S.raised ? `<div class="bar"><i style="transform:scaleX(${S.raised / m.amount})"></i></div>` : ''}${give}</div></li>`;
     }) : [])].join('');
   $('chHow').hidden = !showCh;
   $('chHow').innerHTML = `Donate on ${jg ? `<a href="${esc(jg)}" target="_blank" rel="noopener">our JustGiving page</a>` : 'JustGiving once our page is live'} and write the challenge in your message, like “£20: Michael rows in a Santa suit”. We do it within 48 hours and post it on our Instagram.`;
@@ -164,7 +166,7 @@ function render(D) {
     const cl = (CH.log || []).slice().reverse();
     $('chLog').innerHTML = cl.length ? `<h3 class="done-h">Requested so far</h3><ul class="dl">${cl.map(c => `<li><div><b>${esc(c.what)}</b><br><span>${c.from ? 'Requested by ' + esc(c.from) : 'Anonymous request'}${c.who ? ', for ' + esc(c.who) : ''}</span></div><span>${c.done ? (c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">Done. Watch</a>` : 'Done') : 'Coming up'}</span></li>`).join('')}</ul>` : '';
   }
-  if (showMs || showCh) $('challenges').hidden = false;
+  if (showMs || showCh) { $('challenges').hidden = false; const d = dares(); $('fund').addEventListener('click', () => nextI >= 0 && d((showCh ? CH.menu.length : 0) + nextI)); }
   else document.querySelector('nav a[href="#challenges"]')?.remove();
 
   // ---------- photos ----------
@@ -246,6 +248,39 @@ function crew(people, strip, started) {
   });
   document.addEventListener('pointerdown', e => { if (held >= 0 && !$('names').contains(e.target)) leave(); });
   new IntersectionObserver(e => { if (!e.at(-1).isIntersecting) leave(); }).observe($('crew'));
+}
+
+// ---------- make us suffer: one at a time, with arrows, a swipe or the arrow keys ----------
+function dares() {
+  const box = $('dares'), list = $('prices'), n = list.children.length, size = () => Math.min(innerHeight * .46, 460);
+  const fits = [...list.querySelectorAll('.stretch')].map(x => Kit.stretch(x, { max: size() }));
+  addEventListener('resize', () => fits.forEach(f => f.limit(size())));
+  const at = () => Math.round(list.scrollLeft / list.clientWidth), go = i => list.scrollTo({ left: ((i + n) % n) * list.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+  if (n > 1) {
+    const c = document.createElement('div'), arrow = d => `<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
+    c.className = 'k-ctrl'; c.innerHTML = `<output aria-live="polite"></output><button type="button" aria-label="Previous donation">${arrow('M12.5 4 6.5 10l6 6')}</button><button type="button" aria-label="Next donation">${arrow('m7.5 4 6 6-6 6')}</button>`;
+    box.append(c); const [out, prev, next] = c.children;
+    const say = () => { const t = `${at() + 1} of ${n}`; if (out.textContent !== t) out.textContent = t; };
+    prev.onclick = () => go(at() - 1); next.onclick = () => go(at() + 1); list.addEventListener('scroll', say, { passive: true }); say();
+    list.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && e.target === list) { e.preventDefault(); go(at() + d); } });
+    let w = list.clientWidth, i = 0; list.addEventListener('scrollend', () => { i = at(); }); new ResizeObserver(() => { if (list.clientWidth !== w) { w = list.clientWidth; list.scrollLeft = i * w; } }).observe(list);
+  }
+  return go;
+}
+
+// ---------- join us: photos dropped on the floor. A mouse can push them about ----------
+function scatter(strip) {
+  const pick = ['justin-1', 'jeffrey-3', 'michael-2', 'james-2', 'trust-1', 'james-jeffrey'], find = k => strip.find(x => x.src.includes(`/${k}.`));
+  // only photos still in the photo strip, so taking one out in admin takes it out here too
+  const set = [...new Set([...pick.map(find).filter(Boolean), ...strip])].slice(0, 6), box = $('scatter'); if (!set.length) return box.remove();
+  const spot = [[0, 4, 38, -7], [33, 0, 31, 5], [59, 9, 41, -4], [3, 50, 43, 6], [41, 43, 28, -9], [62, 54, 37, 8]]; // left %, top %, width %, tilt
+  box.innerHTML = set.map((x, i) => `<img src="${esc(x.src)}" alt="${esc(x.alt || 'One of the crew')}" loading="lazy" decoding="async" draggable="false" style="left:${spot[i][0]}%;top:${spot[i][1]}%;width:${spot[i][2]}%;--r:${spot[i][3]}deg">`).join('');
+  let z = 6; for (const el of box.children) {
+    let x = 0, y = 0, from = null;
+    el.addEventListener('pointerdown', e => { el.style.zIndex = ++z; if (e.pointerType !== 'mouse' || e.button) return; from = [e.clientX - x, e.clientY - y]; el.setPointerCapture(e.pointerId); el.classList.add('up'); });
+    el.addEventListener('pointermove', e => { if (from) { x = e.clientX - from[0]; y = e.clientY - from[1]; el.style.translate = `${x}px ${y}px`; } });
+    for (const ev of ['pointerup', 'pointercancel']) el.addEventListener(ev, () => { from = null; el.classList.remove('up'); });
+  }
 }
 
 // ---------- the boat: four rowers facing backwards and Justin steering, drawn on a 64 by 24 grid ----------
