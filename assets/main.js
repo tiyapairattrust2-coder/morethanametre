@@ -102,7 +102,7 @@ function render(D) {
   boatTo(Math.min(1, total / S.target));
   $('pace').textContent = !left ? `We rowed ${km(total)}. Never again.`
     : done ? `${km(total)} rowed. ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left, so that’s ${km(left / Math.max(1, daysLeft))} a day between us.`
-    : `1 erg over Christmas, which is about ${Math.round(left / Math.max(1, daysLeft))}k a day.`;
+    : `We all erg over Christmas, about ${Math.round(left / Math.max(1, daysLeft))}k a day.`;
   metres(total, S.target);
   const grow = (el, frac) => el && requestAnimationFrame(() => requestAnimationFrame(() => el.style.transform = `scaleX(${Math.min(1, Math.max(0, frac))})`));
   grow($('hbar'), S.raised / S.goal);
@@ -163,7 +163,7 @@ function render(D) {
       return `<li>${big(m.amount)}<div><small>${tag}</small><p class="b">${esc(a)}</p>${b ? `<p>${esc(b)}</p>` : ''}${k === nextI && S.raised ? `<div class="bar"><i style="transform:scaleX(${S.raised / m.amount})"></i></div>` : ''}${give}</div></li>`;
     }) : [])].join('');
   $('chHow').hidden = !showCh;
-  $('chHow').innerHTML = `Donate on ${jg ? `<a href="${esc(jg)}" target="_blank" rel="noopener">our JustGiving page</a>` : 'JustGiving once our page is live'} and write the challenge in your message, like “£20: Michael rows in a Santa suit”. We do it within 48 hours and post it on our Instagram.`;
+  $('chHow').innerHTML = `Donate on ${jg ? `<a href="${esc(jg)}" target="_blank" rel="noopener">our JustGiving page</a>` : 'JustGiving once our page is live'} and write the challenge in your message, like “£45: [x] rows in [whatever you choose]”. We do it within 48 hours and post it on our Instagram - nothing TOO stupid please.`;
   if (showCh) {
     const cl = (CH.log || []).slice().reverse();
     $('chLog').innerHTML = cl.length ? `<h3 class="done-h">Requested so far</h3><ul class="dl">${cl.map(c => `<li><div><b>${esc(c.what)}</b><br><span>${c.from ? 'Requested by ' + esc(c.from) : 'Anonymous request'}${c.who ? ', for ' + esc(c.who) : ''}</span></div><span>${c.done ? (c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">Done. Watch</a>` : 'Done') : 'Coming up'}</span></li>`).join('')}</ul>` : '';
@@ -226,7 +226,7 @@ function crew(people, strip, started) {
   $('cards').innerHTML = deck.map(x => `<li><img src="${esc(x.src)}" alt="${esc(x.alt || 'One of the crew')}" decoding="async" draggable="false"></li>`).join('');
   $('names').innerHTML = people.map((p, k) => `<button type="button" data-k="${k}">${esc(p.name)}${started && !p.cam ? `<small>${f1(p.total)}km</small>` : ''}</button>`).join('');
   const tabs = [...$('names').children];
-  const bio = p => `<p class="b">${esc(p.bio || '')}</p>${p.st ? `<p>${esc(p.st)}</p>` : ''}`;
+  const bio = p => (p.bioImg ? `<img class="bioimg" src="${esc(p.bioImg)}" alt="${esc(p.bio || '')}" decoding="async">` : `<p class="b">${esc(p.bio || '')}</p>`) + `${p.st ? `<p>${esc(p.st)}</p>` : ''}`;
   let held = -1, now = 0;                       // held: the person you clicked, or -1 while it's turning
   const show = i => {
     now = i; const who = held >= 0 ? [people[held]] : people.filter(p => has(deck[i], p));

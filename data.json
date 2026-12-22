@@ -38,19 +38,20 @@
     {
       "name": "Michael",
       "target": 105,
-      "bio": "11.3s 100m, but can he row? Probably not.",
+      "bio": "Fastest guy in E Block (Year 10), dunno if he can row tho.",
       "photo": "images/team/michael-1.jpg"
     },
     {
       "name": "Jeffrey",
       "target": 105,
-      "bio": "“Dude, I have rowed like 2 times in my life.”",
-      "photo": "images/team/jeffrey-2.jpg"
+      "bio": "Dude. I have rowed like 2 times in my life.",
+      "photo": "images/team/jeffrey-2.jpg",
+      "bioImg": "images/team/jeffrey-text.jpg"
     }
   ],
   "cox": {
     "name": "Justin",
-    "bio": "Just happy to be here.",
+    "bio": "idk why he’s here.",
     "photo": "images/team/justin-1.jpg"
   },
   "log": [],
@@ -76,7 +77,7 @@
       {
         "price": 20,
         "title": "Dress us",
-        "text": "Choose what one of the four of us wears for a session. Who doesn’t wanna see Michael rowing in a Christmas sweater?"
+        "text": "Choose what one of the four of us wears for a session."
       }
     ],
     "log": []

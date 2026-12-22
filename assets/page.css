@@ -120,3 +120,4 @@ footer{display:grid;grid-template-columns:auto 1fr auto;gap:20px 40px;align-item
 
 /* the boat waits off screen until the script rows it in (no flash of it sitting at 0 first) */
 @media (prefers-reduced-motion:no-preference){.js .deck{--enter:-160%}}
+.bioimg{display:block;width:min(100%,560px);height:auto;margin-top:4px}
