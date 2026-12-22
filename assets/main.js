@@ -328,7 +328,7 @@ function boat() {
   // ---------- hover a rower to see who it is; click Justin and he shouts ----------
   const WHO = ['Jeffrey', 'Michael', 'James', 'Trust'], course = c.parentElement;
   const tag = document.createElement('div'); tag.className = 'who'; course.append(tag);
-  const SHOUTS = ['FASTER!', 'PULL!', 'COME ON LADS!', 'LEGS! LEGS! LEGS!', 'HARDER!', 'ROW!!', 'IS THAT ALL YOU GOT?', '10 MORE!', 'STOP CRYING. ROW.', 'I CAN SEE YOU SLACKING'];
+  const SHOUTS = ['ROW!'];
   let last = -1, shouting = 0;
   const who = ev => {
     const r = c.getBoundingClientRect(), gx = (ev.clientX - r.left) / r.width * 64, gy = (ev.clientY - r.top) / r.height * 24;
@@ -351,7 +351,7 @@ function boat() {
   c.addEventListener('click', ev => {
     const m = who(ev); if (!m) return;
     if (!m.cox) { show(m.name, m.mid); return; }                       // on a phone, tapping a rower names them
-    let k; do { k = Math.floor(Math.random() * SHOUTS.length); } while (k === last); last = k;
+    const k = 0;
     clearTimeout(shouting); show(SHOUTS[k], 58, true);
     pace = 2.6; if (!reduce && on) { clearTimeout(id); go(); }          // the crew panics and speeds up
     shouting = setTimeout(() => { shouting = 0; pace = 1; tag.classList.remove('on', 'shout'); }, 1400);
