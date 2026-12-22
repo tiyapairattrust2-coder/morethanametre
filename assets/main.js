@@ -397,7 +397,7 @@ let metres = () => {};
     far = Math.max(far, scrollY / perM);
     fund.classList.toggle('off', help.getBoundingClientRect().top < innerHeight * .6); // no fundraising next to the helplines
     // the bar at the top is navy over navy parts of the page and ivory over the light parts
-    const y = nav.getBoundingClientRect().bottom + 2, light = [...document.querySelectorAll('[data-flood], .deck')].some(x => { const b = x.getBoundingClientRect(); return b.top <= y && b.bottom > y; });
+    const y = nav.getBoundingClientRect().bottom + 2, light = [...document.querySelectorAll('[data-flood], .deck')].some(x => { const b = x.getBoundingClientRect(); return b.top <= y && b.bottom > y && b.left < innerWidth * .3 && b.right > innerWidth * .3; });
     nav.classList.toggle('light', light);
     end.textContent = far < .05 ? '\u00a0' : `You’ve scrolled ${far.toFixed(1)} metres. We’ve got ${Math.round(Math.max(0, goal - rowed) * 1000).toLocaleString('en-GB')} to go.`;
   };
@@ -455,7 +455,7 @@ function simPan() {
     if (!sec.classList.contains('pinned')) return;
     const p = Math.max(0, Math.min(1, (64 - sec.getBoundingClientRect().top) / (dist * 1.15)));
     tr.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
-    sec.style.setProperty('--p', p.toFixed(3));
+    sec.style.setProperty('--p', p.toFixed(3)); const w0 = tr.firstElementChild.offsetWidth; sec.style.setProperty('--p0', Math.min(1, p * dist / w0).toFixed(3));
   };
   setup();
   let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) > 20) { w = innerWidth; setup(); } });

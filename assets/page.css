@@ -153,3 +153,19 @@ footer{display:grid;grid-template-columns:auto 1fr auto;gap:20px 40px;align-item
 .sim.pinned .simtrack{overflow:visible;will-change:transform;height:min(640px,calc(100svh - var(--nav) - 80px))}
 @media(max-width:899px){.sim .simtrack{flex-direction:column;overflow:visible;gap:56px}.sim .panel{flex:none;width:auto;padding:0}.sim .panel+.panel{border-left:0;border-top:3px solid var(--ink);padding:40px 0 0}.sim .buys{grid-template-columns:1fr}}
 .sim .buys dd{margin:6px 0 0}.sim .logo{margin-bottom:14px}
+
+/* the charity line that ends the navy 'why' section is now the first panel of the stage: it carries on in navy,
+   then slides off to the left as the cream panels come in from the right */
+.sim{padding:0;background:#f3eee6}
+.sim .simtrack{padding:0}
+.sim .panel{padding:var(--beat) clamp(28px,4vw,72px)}
+.sim .panel.p1{padding-left:var(--gutter)}
+.sim .p0{background:#041635;color:#f3eee6;flex:0 0 100vw;justify-content:flex-start;padding:0 var(--gutter) var(--beat) calc(100vw*5/12 + clamp(28px,5vw,88px))}
+.sim .p0 .in{transform:translate3d(calc(var(--p0,0)*-30vw),0,0);opacity:calc(1 - var(--p0,0)*.6)}
+.sim .p0 .charity{margin-top:0;border-top-color:#f3eee6;max-width:58ch}
+.sim .p0 .charity p{font-size:18px}
+.sim.pinned .simtrack{height:100%}
+.sim.pinned .p0{justify-content:flex-start;padding-top:0}
+.sim .p1{border-left:0}
+@media(max-width:899px){.sim .simtrack{gap:0}.sim .panel{padding:48px var(--gutter)}.sim .panel+.panel{border-top:0;padding-top:48px}.sim .p1{padding-top:56px}.sim .p0{padding:0 var(--gutter) 48px}.sim .p2,.sim .p3{border-top:3px solid var(--ink)!important;margin:0 var(--gutter);padding-inline:0}}
+@media(max-width:860px){.sim .p0{padding-left:var(--gutter)}}
