@@ -102,7 +102,7 @@ function render(D) {
   boatTo(Math.min(1, total / S.target));
   $('pace').textContent = !left ? `We rowed ${km(total)}. Never again.`
     : done ? `${km(total)} rowed. ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left, so that’s ${km(left / Math.max(1, daysLeft))} a day between us.`
-    : `One erg each, over the Christmas holidays. That’s ${km(left / Math.max(1, daysLeft))} a day between us, and some of us have never rowed.`;
+    : `1 erg over Christmas, which is about ${Math.round(left / Math.max(1, daysLeft))}k a day.`;
   metres(total, S.target);
   const grow = (el, frac) => el && requestAnimationFrame(() => requestAnimationFrame(() => el.style.transform = `scaleX(${Math.min(1, Math.max(0, frac))})`));
   grow($('hbar'), S.raised / S.goal);
@@ -116,7 +116,7 @@ function render(D) {
   grow($('fundB'), S.raised / step);
   const unlock = nextM ? ` <b>${gbp(nextM.amount)}</b> unlocks: ${esc(nextM.text.split('. ')[0].replace(/\.$/, ''))}.` : '';
   if (!S.raised) $('hNext').innerHTML = 'Be the first to donate.' + unlock;
-  else if (nextM) $('hNext').innerHTML = from + `${gbp(nextM.amount - S.raised)} more and we have to do this on camera: ${esc(nextM.text.split('. ')[0].replace(/ on camera$/, '').replace(/\.$/, ''))}.`;
+  else if (nextM) $('hNext').innerHTML = from + (nextM.short ? `${gbp(nextM.amount - S.raised)} more and ${esc(nextM.short)}.` : `${gbp(nextM.amount - S.raised)} more and we have to do this on camera: ${esc(nextM.text.split('. ')[0].replace(/ on camera$/, '').replace(/\.$/, ''))}.`);
   else if (S.raised < S.goal) $('hNext').textContent = `${gbp(S.goal - S.raised)} to go. Thank you to everyone who’s given so far.`;
   else if (S.raised >= S.goal) $('hNext').textContent = 'Target hit. Thank you. Anything extra still goes to the charity.';
 
@@ -285,7 +285,7 @@ function scatter(strip) {
 
 // ---------- the boat: four rowers facing backwards and Justin steering, drawn on a 64 by 24 grid ----------
 function boat() {
-  const c = $('boat'), x = c.getContext('2d'), CAP = '#f3eee6', SKIN = ['#e2b08a', '#d9a27a', '#6b4430', '#e2b08a'];
+  const c = $('boat'), x = c.getContext('2d'), CAP = '#f3eee6', SKIN = ['#e2b08a', '#6b4430', '#d9a27a', '#e2b08a']; // bow to stroke: Jeffrey, Michael, James, Trust
   const draw = f => { // f: 0 reach forward, 1 pull, 2 lean back, 3 slide in
     const p = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(X), Math.round(Y), w, h); }, lean = [3, 1, -2, 0][f], hand = [8, 5, 2, 5][f], blade = [-5, 0, 5, 0][f], up = f === 3 ? 4 : 0;
     x.clearRect(0, 0, 64, 24);
@@ -326,7 +326,7 @@ function boat() {
   boatTo = v => { target = v; if (!started) run(); else deck.style.setProperty('--bat', v); };
 
   // ---------- hover a rower to see who it is; click Justin and he shouts ----------
-  const WHO = ['Trust', 'James', 'Michael', 'Jeffrey'], course = c.parentElement;
+  const WHO = ['Jeffrey', 'Michael', 'James', 'Trust'], course = c.parentElement;
   const tag = document.createElement('div'); tag.className = 'who'; course.append(tag);
   const SHOUTS = ['FASTER!', 'PULL!', 'COME ON LADS!', 'LEGS! LEGS! LEGS!', 'HARDER!', 'ROW!!', 'IS THAT ALL YOU GOT?', '10 MORE!', 'STOP CRYING. ROW.', 'I CAN SEE YOU SLACKING'];
   let last = -1, shouting = 0;

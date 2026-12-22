@@ -59,6 +59,7 @@
   "milestones": [
     {
       "amount": 250,
+      "short": "we play Krillion",
       "text": "We all play the daily Krillion on camera. Whoever finishes with the lowest score rows an extra 2km, and if two of us tie for lowest, we both do. Justin plays too, and if he comes last, he picks one of us to row it for him.",
       "done": false,
       "link": ""
