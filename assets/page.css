@@ -127,3 +127,29 @@ footer{display:grid;grid-template-columns:auto 1fr auto;gap:20px 40px;align-item
 
 /* chosen charity: Sport In Mind logo (used with their permission) */
 .charity .lbl{display:block;font-size:15px;color:var(--quiet);margin-bottom:10px}.charity .simlink{display:inline-block;vertical-align:middle;background:#f3eee6;padding:12px 16px}.charity .simlink:focus-visible{outline:3px solid var(--or);outline-offset:3px}.charity .simlogo{display:block;height:clamp(54px,5vw,72px);width:auto}.charity .simlink+small{display:block;margin:8px 0 0}
+
+/* Sport In Mind: three panels in a row. On wide screens the row is pinned and slides left as you scroll */
+.sim{padding:var(--beat) 0}
+.sim .simtrack{display:flex;gap:0;padding:0 var(--gutter);overflow-x:auto;scrollbar-width:none;align-items:stretch}
+.sim .panel{flex:0 0 min(84vw,880px);padding:0 clamp(28px,4vw,72px) 0 0;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.sim .panel+.panel{border-left:3px solid var(--ink);padding-left:clamp(28px,4vw,72px)}
+.sim .lbl{font-size:15px;color:var(--quiet)}
+.sim .logo{width:max-content;flex:none}.sim .logo img{display:block;height:clamp(84px,9vw,150px);width:auto;max-width:none}
+.sim h3{font:800 clamp(44px,5.4vw,92px)/.9 var(--sans);font-stretch:62%;letter-spacing:-.01em;max-width:13ch}
+.sim p{font-size:19px;line-height:1.5;max-width:52ch}
+.sim .go{font-size:18px;text-underline-offset:.3em;width:max-content}
+.sim .go:hover{color:var(--or)}
+.sim .walk{list-style:none;display:flex;align-items:flex-end;gap:10px;margin-top:10px}
+.sim .walk li{font:400 20px/1 var(--pixel);padding:10px 12px 0;border-left:3px solid var(--or);color:var(--ink)}
+.sim .walk li:nth-child(1){height:34px}.sim .walk li:nth-child(2){height:58px}.sim .walk li:nth-child(3){height:82px}.sim .walk li:nth-child(4){height:120px;color:var(--or)}
+.sim .buys{display:grid;grid-template-columns:1fr 1fr;gap:22px 40px;margin:6px 0 4px}
+.sim .buys dt{font:400 clamp(44px,4.6vw,76px)/1 var(--pixel);color:var(--or)}
+.sim .buys dd{font-size:17px;margin-top:6px;max-width:26ch}
+.sim .buys .big{grid-column:1/-1;border-top:3px solid var(--ink);padding-top:18px}
+.sim .buys .big dt{font-size:clamp(52px,6vw,104px);color:var(--ink)}
+.sim .btn{width:max-content}
+.sim.pinned{padding:0}
+.sim.pinned .pin{position:sticky;top:var(--nav);height:calc(100svh - var(--nav));display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.sim.pinned .simtrack{overflow:visible;will-change:transform;height:min(640px,calc(100svh - var(--nav) - 80px))}
+@media(max-width:899px){.sim .simtrack{flex-direction:column;overflow:visible;gap:56px}.sim .panel{flex:none;width:auto;padding:0}.sim .panel+.panel{border-left:0;border-top:3px solid var(--ink);padding:40px 0 0}.sim .buys{grid-template-columns:1fr}}
+.sim .buys dd{margin:6px 0 0}.sim .logo{margin-bottom:14px}

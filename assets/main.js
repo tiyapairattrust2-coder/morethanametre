@@ -54,7 +54,7 @@ const togo = Kit.stretch($('togo'), { max: 240, grow: .6 }), pot = Kit.stretch($
 Kit.stretch($('slA'), { max: innerHeight * .4, grow: 0 }); Kit.stretch($('slB'), { max: innerHeight * .4, grow: 0 });
 const slogan = $('slogan'), wipe = Kit.reveal(slogan, { under: 'navy', size: 1.25 });
 if (!wipe?.live) slogan.classList.add('both');
-Kit.smooth(); boat(); erg(); hook(); document.fonts?.ready.then(hook);
+Kit.smooth(); boat(); erg(); simPan(); hook(); document.fonts?.ready.then(hook);
 
 function render(D) {
   const S = D.settings;
@@ -435,6 +435,34 @@ function sideways() {
 }
 
 addEventListener('scroll', () => requestAnimationFrame(sideUpdate), { passive: true });
+
+// ---------- Sport In Mind: scrolling down slides the three panels to the left (wide screens only) ----------
+var simUpdate; // set inside simPan(), which runs before this line is reached
+function simPan() {
+  const sec = $('sim'), tr = $('simTrack'); if (!sec) return;
+  const mq = matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
+  let dist = 0;
+  const setup = () => {
+    tr.style.transform = ''; sec.style.height = ''; sec.classList.remove('pinned');
+    if (!mq.matches) return;
+    sec.classList.add('pinned');
+    dist = tr.scrollWidth - tr.clientWidth;
+    if (dist < 40) { sec.classList.remove('pinned'); return; }
+    sec.style.height = (innerHeight - 64 + dist * 1.15) + 'px';
+    simUpdate();
+  };
+  simUpdate = () => {
+    if (!sec.classList.contains('pinned')) return;
+    const p = Math.max(0, Math.min(1, (64 - sec.getBoundingClientRect().top) / (dist * 1.15)));
+    tr.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
+    sec.style.setProperty('--p', p.toFixed(3));
+  };
+  setup();
+  let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) > 20) { w = innerWidth; setup(); } });
+  mq.addEventListener?.('change', setup);
+  document.fonts?.ready.then(setup);
+  addEventListener('scroll', () => requestAnimationFrame(simUpdate), { passive: true });
+}
 }
 
 function fmtMin(m) { const t = Math.round(m * 60), h = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), ss = t % 60; return h ? `${h}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${mm}:${String(ss).padStart(2, '0')}`; }
