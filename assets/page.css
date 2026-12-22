@@ -107,10 +107,10 @@ nav .talk{font-size:15px;margin-left:12px;white-space:nowrap}nav .btn{min-height
 /* support: calm on purpose. No jokes, no movement, big numbers to tap */
 .support{padding-block:var(--beat)}.support .top{--w:5}.support h2{font:600 clamp(30px,3.2vw,46px)/1.1 var(--sans);letter-spacing:-.02em}.support .top p{margin-top:18px;font-size:18px}
 .support .lines{--at:7;--w:6}.support .lines div{padding:18px 0 20px;border-top:1px solid var(--line)}.support h3{font-size:17px}.support .lines a{font:600 clamp(28px,3vw,42px)/1.25 var(--sans);letter-spacing:-.02em;text-decoration:none}.support .lines a:hover{text-decoration:underline}.support .lines p{font-size:16px}
-.support .mike{--at:1;--w:5;width:100%;height:auto;margin-top:32px}
-@media(min-width:761px){.support{grid-template-rows:auto 1fr}.support .lines{grid-row:1/span 2;display:flex;flex-direction:column;justify-content:space-between}.support .lines div{padding-bottom:0}.support .lines div:last-child p{margin-bottom:-.32em}.support .mike{height:calc(100% - 32px);object-fit:cover}
-.support .lines h3{font-size:clamp(19px,1.7vw,25px)}.support .lines a{font-size:clamp(38px,5.4vw,84px);line-height:1.12}.support .lines p{font-size:clamp(17px,1.5vw,22px);max-width:none}}
-@media(max-width:760px){.support .lines{grid-row:auto}.support .mike{order:3;margin-top:36px}.support>*{--at-s:1;--w-s:12}.support .lines{margin-top:36px}}
+@media(min-width:761px){.support{min-height:min(calc(100svh - var(--nav)),860px);align-items:stretch}.support .top,.support .lines{display:flex;flex-direction:column}.support .lines{justify-content:space-between;gap:20px}
+.support h2{font-size:clamp(38px,5vw,88px);line-height:1.02}.support .top p{font-size:clamp(18px,2vw,30px);line-height:1.45;margin-top:24px}.support .top .urgent{margin-top:auto;padding-top:32px;margin-bottom:-.32em;font-size:clamp(21px,2vw,30px)}
+.support .lines div{padding-bottom:0}.support .lines div:last-child p{margin-bottom:-.32em}.support .lines h3{font-size:clamp(19px,1.7vw,25px)}.support .lines a{font-size:clamp(38px,min(7vw,10.5svh),108px);line-height:1.1}.support .lines p{font-size:clamp(17px,1.5vw,22px);max-width:none}}
+@media(max-width:760px){.support>*{--at-s:1;--w-s:12}.support .lines{margin-top:36px}}
 
 footer{display:grid;grid-template-columns:auto 1fr auto;gap:20px 40px;align-items:center;padding:40px var(--gutter) 48px;font-size:15px}footer .soc{display:flex;flex-wrap:wrap;gap:8px 24px}footer .small{grid-column:1/-1;max-width:80ch;color:var(--quiet)}
 @media(max-width:700px){footer{grid-template-columns:1fr}}
