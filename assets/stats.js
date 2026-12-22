@@ -31,7 +31,7 @@ function render(D) {
   if (!log.length) {
     $('out').innerHTML = `<div class="panel empty"><h2>Day 1 is on ${new Intl.DateTimeFormat('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}).format(new Date(S.start))}</h2>
       <p>Nothing to show yet. As soon as we log the first session, this page fills up with who’s rowed the most, how long it took, our splits and a few silly comparisons.</p>
-      <a class="btn" href="stats.html?demo">Preview it with sample numbers</a></div>`;
+      <a href="stats.html?demo">See what it’ll look like, with made-up numbers</a></div>`;
     return;
   }
   const R = D.rowers.map((r, i) => {
@@ -150,7 +150,7 @@ function lines(svg, o) {
   o.series.forEach(s => {
     if (!s.pts.length) return;
     add('path', { class: 'ln', d: s.pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]) + ' ' + y(p[1])).join(''), style: `stroke:${s.col}` });
-    s.pts.forEach(p => add('circle', { cx: x(p[0]), cy: y(p[1]), r: 4, fill: s.col, stroke: '#06193d', 'stroke-width': 2 }));
+    s.pts.forEach(p => add('circle', { cx: x(p[0]), cy: y(p[1]), r: 4, fill: s.col, stroke: '#0a2149', 'stroke-width': 2 }));
     const e = s.pts[s.pts.length - 1]; ends.push({ x: x(e[0]), y: y(e[1]), name: s.name });
   });
   ends.sort((a, b) => a.y - b.y);
@@ -226,6 +226,4 @@ function table(R, log) {
   return `<table><thead><tr><th>Day</th>${R.map(r => `<th>${esc(r.name)} km</th><th>${esc(r.name)} time</th>`).join('')}<th>Team km</th></tr></thead><tbody>${log.map((d, j) => `<tr><td>${d.day}</td>${R.map(r => `<td>${r.km[j] ? nf(r.km[j]) : '–'}</td><td>${r.min[j] ? mmss(r.min[j] * 60) : '–'}</td>`).join('')}<td>${nf(R.reduce((a, r) => a + r.km[j], 0))}</td></tr>`).join('')}</tbody></table>`;
 }
 
-// scroll progress bar
-{ const prog = $('prog'); addEventListener('scroll', () => requestAnimationFrame(() => { const h = document.documentElement; prog.style.setProperty('--p', h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)); }), { passive: true }); }
 }

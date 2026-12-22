@@ -8,187 +8,126 @@
 <meta property="og:title" content="More Than a Metre: 600km in 15 days for mental health">
 <meta property="og:description" content="Four of us are rowing 600km on ergs over Christmas to raise £2,800 for mental health. Follow along or chip in.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://morethanametre.com/">
+<meta property="og:image" content="https://morethanametre.com/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Four of us are rowing 600km in 15 days for mental health">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#041635">
 <link rel="icon" href="assets/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/home.css">
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/kit/kit.css">
+<link rel="stylesheet" href="assets/page.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="demo" id="demo" hidden>Sample numbers and placeholder photos, for preview only.</div>
-
-<nav aria-label="Main"><div class="wrap">
-  <a href="#top" aria-label="More Than a Metre, back to top"><img class="lg-d" src="assets/logo-dark.png" alt="" width="41" height="26"></a>
+<nav aria-label="Main"><a class="logo" href="#top" aria-label="More Than a Metre, back to top"><img src="assets/logo-dark.png" alt="" width="41" height="26"></a>
+  <span class="run" id="run" aria-hidden="true"></span>
   <div class="links"><a href="#crew">Crew</a><a href="#why">Why</a><a href="stats.html">Stats</a><a href="#challenges">Challenges</a><a href="#join">Join us</a><a href="#photos">Photos</a><a href="#diary">Diary</a></div>
   <a class="talk" href="#support">Need to talk?</a>
-  <a class="btn navd" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate</a>
-</div><div class="progress" id="prog" aria-hidden="true"></div></nav>
+  <a class="btn navd" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate</a></nav>
 
 <main id="main">
-<header class="hero" id="top"><div class="wrap">
-  <div class="hc">
-    <div class="cd" id="dayLabel" aria-live="off">Starting soon</div>
-    <h1 id="h1">Four of us are rowing 600km in 15 days for mental health.</h1>
-    <p class="lede" id="lede">Christmas holidays, one erg each, wherever we happen to be. We row until it adds up to 600km. The money goes to Sport in Mind, and we want £2,800.</p>
-    <div class="hfaces" id="faces"></div>
-    <div class="give-bar">
-      <div class="gb-l">
-        <p class="gb-top"><span class="gb-big" id="hRaised">£0</span><span class="gb-of" id="hOf">raised of £2,800</span></p>
-        <div class="gb-bar"><i id="hbar"></i></div>
-        <p class="gb-n" id="hNext">Be the first to donate.</p>
-      </div>
-      <div class="gb-r">
-        <a class="btn primary gb-btn" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate on JustGiving</a>
-        <button class="gb-share" type="button" id="share3">or share it with a friend</button>
-      </div>
-    </div>
-    <a class="tlink why-l" href="#why">Why we’re doing this</a>
+<header class="hero" id="top">
+  <div class="cd" id="dayLabel" aria-live="off">Starting soon</div>
+  <h1 class="stretch" id="h1"><span>Four of us are</span><span>rowing 600km</span><span>in 15 days for</span><span>mental health</span></h1>
+  <div class="faces" id="faces"></div>
+  <p class="lede" id="lede">Christmas holidays, one erg each, wherever we happen to be. We row until it adds up to 600km. The money goes to Sport in Mind, and we want £2,800.</p>
+  <div class="money">
+    <p class="sum"><b id="hRaised">£0</b> <span id="hOf">raised of £2,800</span></p>
+    <div class="bar"><i id="hbar"></i></div>
+    <p class="next" id="hNext">Be the first to donate.</p>
+    <div class="acts"><a class="btn primary" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate on JustGiving</a><button class="txt" type="button" id="share3">or share it with a friend</button></div>
   </div>
+</header>
 
-  <div class="meter" aria-hidden="true"><b id="m">0</b><p class="unit" id="unit">metres rowed so far, out of 600,000</p></div>
-  <div class="ruler" aria-hidden="true"><div class="trk"><div class="fill" id="fill"></div></div>
-    <span style="left:0">0km</span><span style="left:16.667%" data-k="100">100</span><span style="left:33.333%" data-k="200">200</span><span style="left:50%" data-k="300">300</span><span style="left:66.667%" data-k="400">400</span><span style="left:83.333%" data-k="500">500</span><span style="left:100%" data-k="600">600km</span></div>
-  <div class="stats">
-    <div><b id="left">600</b><small>km to go</small></div>
-    <div><b id="daysLeft">15</b><small>days left</small></div>
-    <div><b id="pace">40.0</b><small>km a day from here</small></div>
-    <div><b id="raisedS">£0</b><small id="raisedOf">raised of £2,800</small></div>
-  </div>
-</div></header>
-
-<section class="slogan" id="slogan" aria-label="Make distance make a difference">
-  <canvas class="liquid" id="liquid" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div class="srow"><span translate="no">More Than a Metre</span><span>600km. 15 days. £2,800 for mental health.</span></div>
-    <p class="sl" id="sl" translate="no"><span>MAKE DISTANCE</span> <span>MAKE A DIFFERENCE.</span></p>
-    <div class="srow end"><span></span><a class="btn sbtn primary" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Help us get there</a></div>
-  </div>
+<section class="far" data-flood="chalk" aria-label="Distance so far">
+  <p class="stretch" id="togo"><span>600km to go</span></p>
+  <div class="course" aria-hidden="true"><canvas id="boat" width="64" height="24"></canvas><div class="water"><i id="fill"></i></div><div class="marks"><span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span><span>600km</span></div></div>
+  <p class="pace" id="pace"></p>
 </section>
 
-<section class="crew" id="crew"><div class="wrap">
-  <div class="head rv"><h2>Da crew</h2></div>
-</div>
+<section class="slogan k-reveal" id="slogan" data-flood="orange" aria-label="Make distance make a difference">
+  <p class="stretch" id="slA" data-over translate="no"><span>Make</span><span>distance</span></p>
+  <p class="stretch" id="slB" data-under translate="no"><span>Make a</span><span>difference</span></p>
+  <a class="btn primary" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Help us get there</a>
+</section>
+
+<section class="crew g" id="crew">
+  <h2>Da crew</h2>
+  <div class="hold" id="ghost" aria-hidden="true"></div>
+  <ol class="list" id="board"></ol>
+</section>
 <div class="strip" id="strip" hidden><div class="belt" id="belt"></div></div>
-<div class="wrap">
-  <div class="lw"><div class="faces" id="ghost" aria-hidden="true"></div><ol class="list" id="board"></ol></div>
-</div></section>
 
-<section class="why" id="why"><div class="wrap">
-  <p class="lit" id="lit">Sport is where a lot of us learned that nobody has to struggle alone. So we’re using it to get people talking about mental health.</p>
-  <div class="cols">
-    <div class="wl"><h2 class="rv">Five guys, four ergs, fifteen days</h2><img class="wimg rv" src="images/team/why.jpg" alt="One of the crew grinning at the camera" loading="lazy" decoding="async" width="800" height="1000"></div>
-    <div class="txt">
-      <p>We’re five students at Eton doing our school’s Social Impact Challenge. Over the Christmas hols, four of us will row 600km between us on ergs in 15 days, which could go really badly, as some of us have never rowed, while the fifth (Justin) is just here for moral support (BUM!).</p>
-      <p>We chose mental health because there’s still a lot of pressure on boys and young men to keep things to themselves. We’d rather people talked about their problems.</p>
-      <div class="charity panel" id="charity"><b>Charity partner coming soon</b><p>We’ll name the charity here once it’s confirmed.</p></div>
-    </div>
-    <figure class="photo" id="photo" hidden><img alt="" id="photoImg"><figcaption id="photoCap"></figcaption></figure>
+<section class="why" id="why" data-flood="chalk">
+  <img src="images/team/why.jpg" alt="One of the crew grinning at the camera" loading="lazy" decoding="async" width="800" height="1000">
+  <div class="txt">
+    <p class="say">Sport is where a lot of us learned that nobody has to struggle alone. So we’re using it to get people talking about mental health.</p>
+    <h2>Five guys, four ergs, fifteen days</h2>
+    <p>We’re five students at Eton doing our school’s Social Impact Challenge. Over the Christmas hols, four of us will row 600km between us on ergs in 15 days, which could go really badly, as some of us have never rowed, while the fifth (Justin) is just here for moral support (BUM!).</p>
+    <p>We chose mental health because there’s still a lot of pressure on boys and young men to keep things to themselves. We’d rather people talked about their problems.</p>
+    <div class="charity" id="charity"><b>Charity partner coming soon</b><p>We’ll name the charity here once it’s confirmed.</p></div>
   </div>
-</div></section>
+  <figure class="photo" id="photo" hidden><img alt="" id="photoImg"><figcaption id="photoCap"></figcaption></figure>
+</section>
 
-<section class="suffer" id="challenges" hidden><div class="wrap">
-  <div class="head rv"><h2>Make us suffer</h2><p>Your donation can do more than hit the target. It can get us on camera doing something we’ll regret.</p></div>
-  <div class="duo">
-    <div class="col">
-    <article class="panel" id="msWrap" hidden>
-      <h3>Milestones</h3>
-      <p class="pi">Every time the total passes one of these, we have to do it on camera.</p>
-      <ol class="mlist" id="mlist"></ol>
-    </article>
-    <p class="rules">Within reason: nothing dangerous, nothing rude, nothing involving food or drink. Any of us can turn a challenge down, and you can swap it for another. Extra distance from challenges counts towards the 600km.</p>
-    </div>
-    <article class="panel" id="chWrap" hidden>
-      <h3>Challenges</h3>
-      <p class="pi">Donate, and you can, within reason, give us stuff to do. The money goes to the charity either way, but you can make us suffer instead :)</p>
-      <ul class="menu" id="menu"></ul>
-      <ol class="steps">
-        <li><b>Donate</b> <span id="chHow1">Give the amount on JustGiving.</span></li>
-        <li><b>Tell us the challenge</b> Write it in your JustGiving message, for example “£20: Michael rows in a Santa suit”.</li>
-        <li><b>Watch it happen</b> We do it within 48 hours and post it on our Instagram.</li>
-      </ol>
-    </article>
-  </div>
+<section class="suffer" id="challenges" data-flood="sky" hidden>
+  <div class="g"><h2>Make us suffer</h2><p class="in">Your donation can do more than hit the target. It can get us on camera doing something we’ll regret.</p></div>
+  <ol class="prices" id="prices"></ol>
+  <div class="g how"><p class="b" id="chHow"></p><p class="rules">Within reason: nothing dangerous, nothing rude, nothing involving food or drink. Any of us can turn a challenge down, and you can swap it for another. Extra distance from challenges counts towards the 600km.</p></div>
   <div id="chLog"></div>
-</div></section>
+</section>
 
-<section class="join" id="join"><div class="wrap">
-  <div class="head rv"><h2>Join us</h2><p>Got an erg? Come row with us. Your metres go towards our 600km and you’ll end up in our next reel.</p></div>
-  <div class="duo">
-    <article class="panel">
-      <h3>How to join</h3>
-      <ol class="steps">
-        <li><b>Row</b> As far as you want, wherever you are. Film it as a timelapse.</li>
-        <li><b>Send it</b> DM us on Instagram at <a class="tlink" href="https://www.instagram.com/morethanametre/" target="_blank" rel="noopener">@morethanametre</a> with the video, your name, and a photo of the erg screen at the end so we can see your time and distance.</li>
-        <li><b>That’s it</b> We add your metres to the total, put you on the leaderboard and stick you in the next reel.</li>
-      </ol>
-      <div class="acts"><a class="btn" id="joinIg" href="https://www.instagram.com/morethanametre/" target="_blank" rel="noopener">DM us on Instagram</a></div>
-    </article>
-    <article class="panel">
-      <h3>Leaderboard</h3>
-      <p class="pi" id="gSum">Everyone who’s rowed with us.</p>
-      <ol class="glist" id="glist"></ol>
-    </article>
+<section class="join g" id="join">
+  <h2>Join us</h2>
+  <div class="txt">
+    <p class="b">Got an erg? Come row with us. Your metres go towards our 600km and you’ll end up in our next reel.</p>
+    <p>Row as far as you want, wherever you are, and film it as a timelapse. Then DM us on Instagram at <a href="https://www.instagram.com/morethanametre/" target="_blank" rel="noopener">@morethanametre</a> with the video, your name, and a photo of the erg screen at the end so we can see your time and distance.</p>
+    <p>We add your metres to the total, put you on the leaderboard and stick you in the next reel.</p>
+    <a class="btn" id="joinIg" href="https://www.instagram.com/morethanametre/" target="_blank" rel="noopener">DM us on Instagram</a>
   </div>
-</div></section>
+  <div class="guests"><h3 id="gSum">No one’s on the leaderboard yet. Could be you.</h3><ol class="glist" id="glist"></ol></div>
+</section>
 
-<section class="hs" id="photos" hidden><div class="pin">
-  <div class="wrap top rv"><h2>From the gym</h2><a class="tlink" href="gallery.html">See all photos</a></div>
+<section class="hs" id="photos" data-flood="chalk" hidden><div class="pin">
+  <div class="top"><h2>From the gym</h2><a href="gallery.html">See all photos</a></div>
   <div class="track" id="rail"></div>
 </div></section>
 
-<section class="diary" id="diary"><div class="wrap">
-  <div class="head rv"><h2>Diary</h2><p>One short update a day: how it went, who’s hurting, and the video from that session.</p></div>
-  <div class="entries panel lines" id="entries"></div>
-</div></section>
+<section class="diary g" id="diary" data-flood="sky" hidden>
+  <h2>Diary</h2>
+  <div class="entries" id="entries"></div>
+</section>
 
-<section class="help" id="help"><div class="wrap">
-  <div class="panel give">
-    <div class="gtop">
-      <div><p class="big" id="mHead">£0</p><p class="of" id="mOf">raised of our £2,800 target</p></div>
-      <p class="note" id="mNote">If 280 people give £10, we’re there.</p>
-    </div>
-    <div class="bar"><i id="mbar"></i></div>
-    <div class="acts"><a class="btn" id="jg" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate on JustGiving</a><button class="btn ghost" id="copy" type="button">Copy link</button><a class="btn ghost" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a><span id="follow" style="display:contents"></span></div>
+<section class="help" id="help" data-flood="orange">
+  <p class="stretch" id="mHead"><span>£0 of £2,800</span></p>
+  <div class="g">
+    <div class="do"><p class="b" id="mNote">If 280 people give £10, we’re there.</p>
+      <div class="acts"><a class="btn" id="jg" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate on JustGiving</a><button class="txt" id="copy" type="button">Copy link</button><a class="txt" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a><span id="follow"></span></div></div>
+    <p class="fine" id="fine">Donations go through JustGiving directly to the charity. We never handle the money. This is our entry for Eton College’s Social Impact Challenge.</p>
   </div>
-  <ul class="facts">
-    <li><b>Straight to the charity</b>Donations go through JustGiving directly to the charity. We never handle the money.</li>
-    <li id="charityFact"><b>Charity partner confirmed soon</b>We’ll name ours here once they’ve said yes.</li>
-    <li><b>Part of a school programme</b>This is our entry for Eton College’s Social Impact Challenge.</li>
-  </ul>
-</div></section>
+  <p class="run-end pix" id="runEnd" hidden></p>
+</section>
 
-
-
-<section class="support" id="support"><div class="wrap">
-  <div class="top">
-    <h2>If you’re struggling right now</h2>
+<section class="support g" id="support" data-flood="chalk">
+  <div class="top"><h2>If you’re struggling right now</h2>
     <p>This whole campaign is about talking. If anything here hits close to home, these services are free, confidential and there any time. You don’t need to be in crisis to use them.</p>
+    <p class="urgent">If you or someone else is in immediate danger, <b>call <a href="tel:999">999</a></b>.</p></div>
+  <div class="lines">
+    <div><h3>Shout</h3><a href="sms:85258">85258</a><p>Text SHOUT to 85258, day or night.</p></div>
+    <div><h3>Samaritans</h3><a href="tel:116123">116&nbsp;123</a><p>Call free, 24 hours a day.</p></div>
+    <div><h3>Childline</h3><a href="tel:08001111">0800&nbsp;1111</a><p>For anyone under 19. Call free or chat at childline.org.uk.</p></div>
+    <div><h3>NHS 111</h3><a href="tel:111">111, option&nbsp;2</a><p>Urgent mental health support from your local NHS team.</p></div>
   </div>
-  <div class="panel lines">
-  <div class="hl"><h3>Shout</h3><a href="sms:85258">85258</a><p>Text SHOUT to 85258, day or night.</p></div>
-  <div class="hl"><h3>Samaritans</h3><a href="tel:116123">116&nbsp;123</a><p>Call free, 24 hours a day.</p></div>
-  <div class="hl"><h3>Childline</h3><a href="tel:08001111">0800&nbsp;1111</a><p>For anyone under 19. Call free or chat at childline.org.uk.</p></div>
-  <div class="hl"><h3>NHS 111</h3><a href="tel:111">111, option&nbsp;2</a><p>Urgent mental health support from your local NHS team.</p></div>
-  </div>
-  <p class="urgent">If you or someone else is in immediate danger, <b>call 999</b>.</p>
-</div></section>
+</section>
 </main>
-
-<footer><div class="wrap">
-  <img class="lg-d" src="assets/logo-dark.png" alt="More Than a Metre" width="47" height="30">
-  <p translate="no">Make Distance Make a Difference.</p>
-  <div class="soc" id="soc"></div>
-  <p class="small">This site doesn’t use cookies or tracking. Donations are taken and handled by JustGiving, under their own privacy policy.</p>
-</div></footer>
-<div class="dock"><a class="btn navd" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate</a><button class="btn ghost" type="button" id="share2">Share</button></div>
+<footer><img src="assets/logo-dark.png" alt="More Than a Metre" width="47" height="30"><p translate="no">Make Distance Make a Difference.</p><div class="soc" id="soc"></div><p class="small">This site doesn’t use cookies or tracking. Donations are taken and handled by JustGiving, under their own privacy policy.</p></footer>
+<div class="dock"><a class="btn navd" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate</a><button class="btn plain" type="button" id="share2">Share</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
+<script src="assets/kit/core.js"></script><script src="assets/kit/reveal.js"></script><script src="assets/kit/stretch.js"></script><script src="assets/kit/scroll.js"></script>
 <script src="assets/main.js"></script>
-<script src="assets/liquid.js" defer></script>
 </body>
 </html>

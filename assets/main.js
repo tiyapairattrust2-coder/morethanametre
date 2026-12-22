@@ -5,7 +5,6 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const nf1 = new Intl.NumberFormat('en-GB', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const f1 = n => nf1.format(n);
 const gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
-const colours = ['#f3eee6', '#ef6005', '#7aa7ff', '#8fd3bd'];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
@@ -40,7 +39,13 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), live]).then
   $('dayLabel').textContent = 'Could not load the latest numbers. Refresh to try again.';
 });
 
-splitHeadline();
+// ---------- shape of the page: works before the numbers arrive ----------
+Kit.stretch($('h1'), { max: innerWidth > 1000 ? innerHeight * .165 : 230 });
+const togo = Kit.stretch($('togo'), { max: innerHeight * .5, grow: .6 }), pot = Kit.stretch($('mHead'), { max: innerHeight * .5, grow: .6 });
+Kit.stretch($('slA'), { max: innerHeight * .4, grow: 0 }); Kit.stretch($('slB'), { max: innerHeight * .4, grow: 0 });
+const slogan = $('slogan'), wipe = Kit.reveal(slogan, { under: 'sky', size: 1.25 });
+if (!wipe?.live) slogan.classList.add('both');
+Kit.smooth(); boat();
 
 function render(D) {
   const S = D.settings;
@@ -64,44 +69,33 @@ function render(D) {
   const daysLeft = Math.max(0, S.days - done);
 
   // ---------- hero ----------
-  const full = (S.target * 1000).toLocaleString('en-GB');
-  const pad = n => { const s = Math.round(n).toLocaleString('en-GB'); const lead = full.slice(0, Math.max(0, full.length - s.length)).replace(/\d/g, '0'); return (lead ? `<span>${lead}</span>` : '') + s; };
-  const run = (to, ms, draw) => {
-    if (reduce || !to) return draw(to);
-    const t0 = performance.now();
-    const step = t => { const p = Math.min(1, (t - t0) / ms); draw(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  };
-  run(total * 1000, 1800, v => $('m').innerHTML = pad(v));
-  $('unit').textContent = `metres rowed so far, out of ${full}` + (total ? '' : '. Day 1 is coming.');
-
   // countdown to Day 1 (midnight UK time), then the day count once we've started
   const lab = $('dayLabel');
-  if (done >= S.days) lab.innerHTML = '<span class="cd-l">Challenge complete. Thank you.</span>';
-  else if (done) lab.innerHTML = `<span class="cd-l">Day ${done} of ${S.days} done</span><span class="cd-sep"></span><span class="cd-t"><span><b>${f1(left / Math.max(1, daysLeft))}</b><i>km a day to finish</i></span></span>`;
+  if (done >= S.days) lab.textContent = 'Challenge complete. Thank you.';
+  else if (done) lab.innerHTML = `Day ${done} of ${S.days} done <span>${f1(left / Math.max(1, daysLeft))}km a day to finish</span>`;
   else if (S.start) {
     const [y, mo, d] = S.start.split('-').map(Number), t0 = Date.UTC(y, mo - 1, d);
     const two = n => String(n).padStart(2, '0');
     const tick = () => {
       const ms = t0 - Date.now();
-      if (ms <= 0) { lab.innerHTML = '<span class="cd-l">Day 1 is today</span>'; return false; }
+      if (ms <= 0) { lab.textContent = 'Day 1 is today'; return false; }
       const sec = Math.floor(ms / 1000), D = Math.floor(sec / 86400), H = Math.floor(sec / 3600) % 24, M = Math.floor(sec / 60) % 60, Sx = sec % 60;
-      lab.innerHTML = `<span class="cd-l">Day 1 starts in</span><span class="cd-t"><span><b>${two(D)}</b><i>days</i></span><span><b>${two(H)}</b><i>hrs</i></span><span><b>${two(M)}</b><i>min</i></span><span><b>${two(Sx)}</b><i>sec</i></span></span>`;
+      lab.innerHTML = `Day 1 starts in <span>${D ? D + (D === 1 ? ' day ' : ' days ') : ''}${two(H)}:${two(M)}:${two(Sx)}</span>`;
       return true;
     };
     if (tick() && !reduce) { const h = setInterval(() => { if (!tick()) clearInterval(h); }, 1000); }
     lab.setAttribute('aria-label', `Day 1 starts ${new Intl.DateTimeFormat('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}).format(new Date(y, mo - 1, d))}`);
   }
   if (S.charity) $('lede').textContent = `Christmas holidays, one erg each, wherever we happen to be. We row until it adds up to 600km. The money goes to ${S.charity}, and we want ${gbp(S.goal)}.`;
-  $('left').textContent = f1(left);
-  $('daysLeft').textContent = daysLeft;
-  $('pace').textContent = daysLeft ? f1(left / daysLeft) : '0';
-  $('raisedS').textContent = gbp(S.raised);
-  $('raisedOf').textContent = `raised of ${gbp(S.goal)}`;
-  document.querySelectorAll('.ruler span[data-k]').forEach(s => s.classList.toggle('done', total >= +s.dataset.k));
+  // ---------- distance ----------
+  const km = n => (Number.isInteger(+n.toFixed(1)) ? Math.round(n) : f1(n)) + 'km';
+  togo.set([left ? `${km(left)} to go` : `${S.target}km done`]);
+  document.querySelector('.course').style.setProperty('--at', Math.min(1, total / S.target));
+  $('pace').textContent = !left ? `We rowed ${km(total)}. Never again.`
+    : done ? `${km(total)} rowed. ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left, so that’s ${km(left / Math.max(1, daysLeft))} a day between us.`
+    : `That’s ${km(left / Math.max(1, daysLeft))} a day between four of us, for ${daysLeft} days. Some of us have never rowed.`;
+  metres(total, S.target);
   const grow = (el, frac) => el && requestAnimationFrame(() => requestAnimationFrame(() => el.style.transform = `scaleX(${Math.min(1, Math.max(0, frac))})`));
-  grow($('fill'), total / S.target);
-  grow($('mbar'), S.raised / S.goal);
   grow($('hbar'), S.raised / S.goal);
   $('hRaised').textContent = gbp(S.raised);
   $('hOf').textContent = `raised of ${gbp(S.goal)}` + (D._donations ? ` from ${D._donations} ${D._donations === 1 ? 'person' : 'people'}` : '');
@@ -118,7 +112,6 @@ function render(D) {
   const people = [...ranked.map((r, k) => ({ ...r, rank: rowTotal ? k + 1 : '' })), { ...D.cox, total: 0, cam: true }];
   $('board').innerHTML = people.map((r, k) => {
     const lead = !r.cam && top > 0 && r.total === top;
-    const pct = top ? r.total / top : 0;
     let bio = r.bio || '', st = '';
     if (!r.cam && rowTotal) {
       const mins = r.min.reduce((a, b) => a + b, 0);
@@ -127,23 +120,17 @@ function render(D) {
       const pos = lead ? 'In the lead.' : `${f1(top - r.total)}km behind ${ranked[0].name}.`;
       st = `${pos} Hit the ${minD}km minimum on ${hit} of ${done} days. Best day ${f1(r.best)}km.${split}`;
     }
-    return `<li class="cr${lead ? ' lead' : ''}${r.cam ? ' cam' : ''}" data-k="${k}">
-      <span class="rk">${r.rank ?? ''}</span>
-      <div><h3 class="nm">${esc(r.name)}</h3><p class="bio">${esc(bio)}</p>${st ? `<p class="bio st">${esc(st)}</p>` : ''}</div>
-      <div class="km">${r.cam ? '0' : f1(r.total)}<small>${r.cam ? 'km, behind the camera' : `km, ${S.minDaily || 7}km a day minimum`}</small></div>
-      ${r.cam ? '' : `<div class="bar"><i data-f="${pct}"></i></div>`}
-    </li>`;
+    const km = r.cam ? '' : rowTotal ? `<span class="km">${f1(r.total)}km</span>` : '';
+    return `<li class="cr${lead ? ' lead' : ''}" data-k="${k}"><h3 class="nm">${esc(r.name)}</h3>${km}<p class="bio">${esc(bio)}</p>${st ? `<p class="bio st">${esc(st)}</p>` : ''}${r.photo ? `<img src="${esc(r.photo)}" alt="" loading="lazy" decoding="async">` : ''}</li>`;
   }).join('');
-  $('board').classList.toggle('norank', !rowTotal);
 
   // ---------- join us: guest leaderboard ----------
   const gs = [...G].sort((a, b) => b.km - a.km);
   $('glist').innerHTML = gs.length
     ? gs.map((g, k) => { const m = +g.min || 0, sp = m ? ` · ${mmss(m * 60 / (g.km * 2))}/500m` : ''; return `<li><span class="rk">${k + 1}</span><b>${esc(g.name)}</b><span class="gkm">${f1(+g.km)}km<small>${m ? fmtMin(m) : ''}${sp}</small></span>${g.link ? `<a class="tlink" href="${esc(g.link)}" target="_blank" rel="noopener">Watch</a>` : '<span></span>'}</li>`; }).join('')
-    : '<li class="empty">No one yet. Could be you.</li>';
+    : '';
   if (gs.length) $('gSum').textContent = `${gs.length} ${gs.length === 1 ? 'person' : 'people'}, ${f1(guestKm)}km so far.`;
   if (S.instagram) $('joinIg').href = S.instagram;
-  document.querySelectorAll('.cr .bar i').forEach(i => grow(i, +i.dataset.f));
   const withPhotos = people.map((p, k) => p.photo ? k : -1).filter(k => k >= 0);
   if (withPhotos.length) {
     $('ghost').innerHTML = people.map((p, k) => p.photo ? `<img data-k="${k}" src="${esc(p.photo)}" alt="" loading="lazy" decoding="async">` : '').join('');
@@ -152,7 +139,7 @@ function render(D) {
 
   // hero faces
   const faced = [...D.rowers, D.cox].filter(r => r.photo);
-  if (faced.length) $('faces').innerHTML = `<span class="st">${faced.map(r => `<span class="fr"><img src="${esc(r.photo)}" alt="" decoding="async"></span>`).join('')}</span><span>${esc(D.rowers.map(r => r.name).join(', ').replace(/, ([^,]*)$/, ' and $1'))}, with ${esc(D.cox.name)}</span>`;
+  if (faced.length) $('faces').innerHTML = faced.map(r => `<figure><img src="${esc(r.photo)}" alt="${esc(r.name)}" decoding="async"><figcaption>${esc(r.name)}</figcaption></figure>`).join('');
 
   // crew photo strip: the set is repeated twice so the loop is seamless
   const strip = (D.strip || []).filter(x => x.src);
@@ -167,58 +154,25 @@ function render(D) {
   if (S.charity) $('charity').innerHTML = `<b>${esc(S.charity)}</b>${S.charityNumber ? `<small>Registered charity ${esc(S.charityNumber)}</small>` : ''}<p>${esc(S.charityWhat || '')} Donations go through JustGiving straight to them.</p>`;
   if (S.photo) { $('photoImg').src = S.photo; $('photoImg').alt = S.photoCaption || 'The More Than a Metre team'; $('photoCap').textContent = S.photoCaption || ''; $('photo').hidden = false; }
 
-  // ---------- stats ----------
-  const blocks = [];
-  if (done && show.cumulative !== false) {
-    blocks.push({ id: 'c-team', title: 'Team distance', cap: `Total km rowed against the pace needed to reach ${S.target}km on Day ${S.days}.`, draw: svg => {
-      let c = 0; const pts = [[0, 0], ...log.map(d => [d.day, c += (d.km || []).reduce((a, b) => a + (+b || 0), 0)])];
-      lineChart(svg, { xMax: S.days, yMax: S.target, yFmt: v => v + 'km', series: [{ name: 'Team', color: 'var(--ink)', pts }], ref: { pts: [[0, 0], [S.days, S.target]], name: 'On schedule' } });
-    }});
-    blocks.push({ id: 'c-each', title: 'Distance by rower', cap: 'Each person’s running total, day by day.', draw: svg => {
-      const series = R.map((r, i) => { let c = 0; return { name: r.name, color: colours[i % 4], pts: [[0, 0], ...log.map((d, j) => [d.day, c += r.km[j]])] }; });
-      lineChart(svg, { xMax: S.days, yMax: Math.max(...R.map(r => r.target), ...R.map(r => r.total)), yFmt: v => v + 'km', series });
-    }});
-  }
-  if (done && show.daily !== false) {
-    blocks.push({ id: 'c-daily', title: 'Daily distance', cap: `Team km each day. The dashed line is the ${f1(S.target / S.days)}km a day needed.`, draw: svg => {
-      barChart(svg, { xMax: S.days, vals: log.map(d => [d.day, (d.km || []).reduce((a, b) => a + (+b || 0), 0)]), ref: S.target / S.days, yFmt: v => v + 'km' });
-    }});
-  }
-  const anyMin = log.some(d => (d.min || []).some(m => +m > 0));
-  if (done && anyMin && show.pace !== false) {
-    blocks.push({ id: 'c-pace', title: 'Average pace', cap: 'Average 500m split for each session. Lower is faster.', draw: svg => {
-      const series = R.map((r, i) => ({ name: r.name, color: colours[i % 4], pts: log.map((d, j) => r.km[j] && r.min[j] ? [d.day, r.min[j] * 60 / (r.km[j] * 2)] : null).filter(Boolean) })).filter(s => s.pts.length);
-      const all = series.flatMap(s => s.pts.map(p => p[1]));
-      lineChart(svg, { xMax: S.days, xMin: 1, yMin: Math.floor(Math.min(...all) / 10) * 10 - 10, yMax: Math.ceil(Math.max(...all) / 10) * 10 + 10, yFmt: mmss, series, dots: true });
-    }});
-  }
-  if (blocks.length && $('charts')) {
-    $('charts').innerHTML = blocks.map(b => `<div class="chart-blk rv" id="${b.id}"><h3>${b.title}</h3><p class="cap">${b.cap}</p><svg role="img" aria-label="${b.title} chart"></svg></div>`).join('');
-    const draws = blocks.map(b => () => b.draw($(b.id).querySelector('svg')));
-    draws.forEach(f => f());
-    let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) > 40) { w = innerWidth; draws.forEach(f => f()); } });
-  }
-
   // ---------- milestones and challenges ----------
   const ms = (D.milestones || []).slice().sort((a, b) => a.amount - b.amount);
   const CH = D.challenges || {};
   const showMs = ms.length && show.milestones !== false, showCh = (CH.menu || []).length && show.challenges !== false;
-  if (showMs) {
-    $('msWrap').hidden = false;
-    const nextI = ms.findIndex(m => S.raised < m.amount);
-    $('mlist').innerHTML = ms.map((m, k) => {
-      const un = S.raised >= m.amount, nx = k === nextI, prev = k ? ms[k - 1].amount : 0;
-      const frac = nx ? Math.max(0, Math.min(1, (S.raised - prev) / (m.amount - prev))) : 0;
-      const tag = un ? (m.done ? (m.link ? `<a href="${esc(m.link)}" target="_blank" rel="noopener">Done. Watch</a>` : 'Done') : 'Unlocked') : nx ? `${gbp(m.amount - S.raised)} to go` : 'Locked';
-      return `<li class="mi${un ? ' un' : ''}${nx ? ' next' : ''}"><div class="mrow"><span class="amt">${gbp(m.amount)}</span><span class="tag">${tag}</span></div><h4>${esc(m.text)}</h4>${nx ? `<div class="trk"><i style="transform:scaleX(${frac})"></i></div><p class="sub">${gbp(S.raised)} raised so far</p>` : ''}${un && !m.done ? '<p class="sub">Coming soon on our Instagram.</p>' : ''}</li>`;
-    }).join('');
-  }
+  // one ladder of prices: what one person can buy, then what everyone unlocks together
+  const first = t => { const m = /^(.+?[.!?])\s+(.+)$/s.exec(t); return m ? [m[1], m[2]] : [t, '']; };
+  const nextI = ms.findIndex(m => S.raised < m.amount);
+  $('prices').innerHTML = [
+    ...(showCh ? CH.menu.slice().sort((a, b) => a.price - b.price).map(c => `<li><span class="pr">${gbp(c.price)}</span><div><small>If you give it</small><p class="b">${esc(c.title)}</p><p>${esc(c.text)}</p></div></li>`) : []),
+    ...(showMs ? ms.map((m, k) => {
+      const un = S.raised >= m.amount, [a, b] = first(m.text);
+      const tag = un ? (m.done ? (m.link ? `Done. <a href="${esc(m.link)}" target="_blank" rel="noopener">Watch it</a>` : 'Done') : 'Unlocked. Coming soon on our Instagram') : k === nextI ? `If we all get there. ${gbp(m.amount - S.raised)} to go` : 'If we all get there';
+      return `<li><span class="pr">${gbp(m.amount)}</span><div><small>${tag}</small><p class="b">${esc(a)}</p>${b ? `<p>${esc(b)}</p>` : ''}${k === nextI && S.raised ? `<div class="bar"><i style="transform:scaleX(${S.raised / m.amount})"></i></div>` : ''}</div></li>`;
+    }) : [])].join('');
+  $('chHow').hidden = !showCh;
+  $('chHow').innerHTML = `Donate on ${jg ? `<a href="${esc(jg)}" target="_blank" rel="noopener">our JustGiving page</a>` : 'JustGiving once our page is live'} and write the challenge in your message, like “£20: Michael rows in a Santa suit”. We do it within 48 hours and post it on our Instagram.`;
   if (showCh) {
-    $('chWrap').hidden = false;
-    $('menu').innerHTML = CH.menu.slice().sort((a, b) => a.price - b.price).map(c => `<li class="item"><span class="pr">${gbp(c.price)}</span><h4>${esc(c.title)}</h4><p>${esc(c.text)}</p></li>`).join('');
-    $('chHow1').innerHTML = jg ? `Give the amount on <a href="${esc(jg)}" target="_blank" rel="noopener">our JustGiving page</a>.` : 'Give the amount on JustGiving once our page is live.';
     const cl = (CH.log || []).slice().reverse();
-    $('chLog').innerHTML = cl.length ? `<h3 class="done-h">Requested so far</h3><ul class="dl">${cl.map(c => `<li><div><b>${esc(c.what)}</b><br><span>${c.from ? 'Requested by ' + esc(c.from) : 'Anonymous request'}${c.who ? ', for ' + esc(c.who) : ''}</span></div><span class="tag${c.done ? ' d' : ''}">${c.done ? (c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">Done. Watch</a>` : 'Done') : 'Coming up'}</span></li>`).join('')}</ul>` : '';
+    $('chLog').innerHTML = cl.length ? `<h3 class="done-h">Requested so far</h3><ul class="dl">${cl.map(c => `<li><div><b>${esc(c.what)}</b><br><span>${c.from ? 'Requested by ' + esc(c.from) : 'Anonymous request'}${c.who ? ', for ' + esc(c.who) : ''}</span></div><span>${c.done ? (c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">Done. Watch</a>` : 'Done') : 'Coming up'}</span></li>`).join('')}</ul>` : '';
   }
   if (showMs || showCh) $('challenges').hidden = false;
   else document.querySelector('nav a[href="#challenges"]')?.remove();
@@ -234,14 +188,14 @@ function render(D) {
 
   // ---------- diary ----------
   const ups = D.updates || [];
-  if (show.diary === false) { $('diary').hidden = true; document.querySelector('nav a[href="#diary"]')?.remove(); }
-  $('entries').innerHTML = ups.length
-    ? [...ups].sort((a, b) => b.day - a.day).map(u => `<article class="entry rv"><div class="d">Day ${esc(u.day)}</div><div><h3>${esc(u.title)}</h3><p>${esc(u.text)}</p></div>${u.link ? `<a class="tlink" href="${esc(u.link)}" target="_blank" rel="noopener">Watch</a>` : '<span></span>'}</article>`).join('')
-    : `<div class="entry empty"><div class="d">Day 1</div><div><h3>Nothing here yet</h3><p>The first entry goes up after the first session. Follow us on Instagram to see it as soon as it lands.</p></div></div>`;
+  if (show.diary === false || !ups.length) document.querySelector('nav a[href="#diary"]')?.remove(); // appears by itself with the first entry
+  else {
+    $('diary').hidden = false;
+    $('entries').innerHTML = [...ups].sort((a, b) => b.day - a.day).map(u => `<article class="entry"><div class="d">Day ${esc(u.day)}</div><div><h3>${esc(u.title)}</h3><p>${esc(u.text)}</p></div>${u.link ? `<a href="${esc(u.link)}" target="_blank" rel="noopener">Watch</a>` : ''}</article>`).join('');
+  }
 
   // ---------- donate ----------
-  $('mHead').textContent = gbp(S.raised);
-  $('mOf').textContent = `raised of our ${gbp(S.goal)} target`;
+  pot.set([`${gbp(S.raised)} of ${gbp(S.goal)}`]);
   if (S.raised >= S.goal) $('mNote').textContent = 'We hit the target. Thank you. Anything extra still goes straight to the charity.';
   else if (!jg) $('mNote').textContent = `Donations open as soon as our charity partner confirms. When they do, ${Math.ceil(S.goal / 10)} people giving £10 gets us there.`;
   else $('mNote').textContent = `If ${Math.ceil((S.goal - S.raised) / 10)} more people give £10, we’re there.`;
@@ -251,7 +205,7 @@ function render(D) {
     $('jg').textContent = 'JustGiving coming soon'; $('jg').setAttribute('aria-disabled', 'true');
     if (S.instagram) document.querySelectorAll('.primary').forEach(a => Object.assign(a, { href: S.instagram, textContent: 'Follow for Day 1', target: '_blank', rel: 'noopener' }));
   }
-  if (S.charity) $('charityFact').innerHTML = `<b>${esc(S.charity)}${S.charityNumber ? `, registered charity ${esc(S.charityNumber)}` : ''}</b>${esc(S.charityWhat || 'Our official charity partner.')}`;
+  if (S.charity) $('fine').textContent = `Donations go through JustGiving straight to ${S.charity}${S.charityNumber ? `, registered charity ${S.charityNumber}` : ''}. We never handle the money. This is our entry for Eton College’s Social Impact Challenge.`;
 
   const shareUrl = location.origin + location.pathname;
   const shareText = `Four of us are rowing ${S.target}km in ${S.days} days for mental health. Follow along or chip in:`;
@@ -262,58 +216,65 @@ function render(D) {
   $('share3').addEventListener('click', () => { if (navigator.share) navigator.share({ title: 'More Than a Metre', text: shareText, url: shareUrl }).catch(() => {}); else copy(); });
   $('share2').addEventListener('click', () => { if (navigator.share) navigator.share({ title: 'More Than a Metre', text: shareText, url: shareUrl }).catch(() => {}); else copy(); });
   const socials = [['Instagram', S.instagram], ['TikTok', S.tiktok]].filter(s => s[1]);
-  $('follow').innerHTML = socials.map(([n, u]) => `<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('');
+  $('follow').innerHTML = socials.map(([n, u]) => `<a class="txt" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('');
   $('soc').innerHTML = [...socials, ['JustGiving', jg], ['Photos', 'gallery.html']].filter(s => s[1]).map(([n, u]) => `<a href="${esc(u)}"${/^http/.test(u) ? ' target="_blank" rel="noopener"' : ''}>${n}</a>`).join('');
 
-  reveal();
-  litWords();
 }
 
-// ---------- hero headline: each word rises out of a mask ----------
-function splitHeadline() {
-  const h = $('h1'); if (!h || reduce) return;
-  const words = h.textContent.trim().split(/\s+/);
-  h.setAttribute('aria-label', h.textContent.trim());
-  h.innerHTML = words.map((w, i) => `<span class="w" aria-hidden="true"><span style="transition-delay:${80 + i * 45}ms">${esc(w)}</span></span>`).join(' ');
-  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector('.hero').classList.add('ready')));
-}
-
-// ---------- crew: a translucent photo fades in behind the name you're on ----------
+// ---------- crew: the photo beside the list follows the name you're on ----------
 function ghosts() {
-  const list = $('board'), ghost = $('ghost'), rows = [...list.querySelectorAll('.cr')];
-  let cur = -1;
+  const list = $('board'), ghost = $('ghost'), rows = [...list.querySelectorAll('.cr')]; let cur = -1;
   const set = k => {
-    if (k === cur) return; cur = k;
-    list.classList.toggle('focus', k >= 0);
+    if (k === cur || k < 0) return; cur = k;
     rows.forEach(r => r.classList.toggle('on', +r.dataset.k === k));
     ghost.querySelectorAll('img').forEach(i => i.classList.toggle('on', +i.dataset.k === k));
-    if (k >= 0) { const r = rows[k]; ghost.style.top = (r.offsetTop + r.offsetHeight / 2) + 'px'; }
   };
-  if (fine) {
-    rows.forEach(r => r.addEventListener('mouseenter', () => set(+r.dataset.k)));
-    list.addEventListener('mouseleave', () => set(-1));
-  } else if ('IntersectionObserver' in window) {
-    // On phones there is no hover, so the row crossing the middle of the screen gets its photo.
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) set(+e.target.dataset.k); else if (+e.target.dataset.k === cur) set(-1); }), { rootMargin: '-42% 0px -42% 0px' });
-    rows.forEach(r => io.observe(r));
-  }
+  set(0);
+  if (fine) rows.forEach(r => r.addEventListener('mouseenter', () => set(+r.dataset.k)));
+  const near = () => { if (innerWidth < 760) return; const mid = innerHeight * .4; let k = 0; rows.forEach(r => { if (r.getBoundingClientRect().top < mid) k = +r.dataset.k; }); set(k); };
+  addEventListener('scroll', () => requestAnimationFrame(near), { passive: true });
 }
 
-// ---------- why: the opening line lights up word by word as you scroll ----------
-let litUpdate = () => {};
-function litWords() {
-  const el = $('lit'); if (!el || reduce) return;
-  const words = el.textContent.trim().split(/\s+/);
-  el.innerHTML = words.map(w => `<span class="wd">${esc(w)}</span>`).join(' ');
-  const spans = [...el.children]; let n = -1;
-  litUpdate = () => {
-    const r = el.getBoundingClientRect(), vh = innerHeight;
-    const p = (vh * .85 - r.top) / (r.height + vh * .35);
-    const k = Math.round(Math.max(0, Math.min(1, p)) * spans.length);
-    if (k !== n) { n = k; spans.forEach((s, i) => s.classList.toggle('on', i < k)); }
+// ---------- the boat: four rowers facing backwards and Justin steering, drawn on a 64 by 24 grid ----------
+function boat() {
+  const c = $('boat'), x = c.getContext('2d'), HAIR = ['#1a120d', '#1a120d', '#0d0906', '#1a120d'], SKIN = ['#e2b08a', '#d9a27a', '#6b4430', '#e2b08a'];
+  const draw = f => { // f: 0 reach forward, 1 pull, 2 lean back, 3 slide in
+    const p = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(X), Math.round(Y), w, h); }, lean = [3, 1, -2, 0][f], hand = [8, 5, 2, 5][f], blade = [-5, 0, 5, 0][f], up = f === 3 ? 4 : 0;
+    x.clearRect(0, 0, 64, 24);
+    for (let i = 0; i < 4; i++) {
+      const X = 8 + i * 12;                                               // seat
+      p('#041635', X + 2, 13, 7, 2);                                      // legs
+      for (let k = 0; k < 6; k++) p('#ef6005', X + lean * k / 5, 12 - k, 4, 1);  // back, leaning
+      p(SKIN[i], X + lean, 3, 4, 4); p(HAIR[i], X + lean - 1, 2, 5, 2); p(HAIR[i], X + lean - 1, 4, 1, 2); // head, looking right
+      for (let k = 0; k <= 4; k++) p(SKIN[i], X + lean + 2 + (hand - lean - 2) * k / 4, 8 + k * .5, 1, 1); // arms
+      for (let k = 0; k <= 11; k++) p('#4a5672', X + hand + blade * k / 11, 10 + k * (1 - up / 11), 1, 1);  // oar
+      p('#041635', X + hand + blade - 1, 20 - up, 3, 3);                  // blade
+    }
+    p('#4a5672', 56, 8, 4, 7); p('#d9a27a', 56, 4, 4, 4); p('#1a120d', 56, 3, 5, 2);                        // Justin
+    p('#041635', 1, 15, 62, 1); p('#ef6005', 3, 16, 58, 1); p('#041635', 6, 17, 52, 1);
   };
-  litUpdate();
+  draw(3); if (reduce) return;
+  const T = [260, 170, 240, 520]; let f = 0, id = 0, on = false;
+  const go = () => { draw(f); id = setTimeout(() => { f = (f + 1) % 4; go(); }, T[f]); };
+  new IntersectionObserver(e => { on = e.at(-1).isIntersecting; clearTimeout(id); if (on) go(); }).observe(c);
 }
+
+// ---------- how far you have scrolled, in real metres ----------
+let metres = () => {};
+{
+  const run = $('run'), end = $('runEnd'), perM = (fine ? 96 : 155) / .0254, help = $('support'); let far = 0, rowed = 0, goal = 600;
+  metres = (t, g) => { rowed = t; goal = g; say(); };
+  const say = () => {
+    far = Math.max(far, scrollY / perM);
+    run.textContent = far < .05 ? '' : far <= 1 ? `${far.toFixed(2)}m scrolled` : `${far.toFixed(2)}m. More than a metre`;
+    run.style.opacity = help.getBoundingClientRect().top < innerHeight * .6 ? 0 : 1; // not next to the helplines
+    end.hidden = far < .05; end.textContent = `You’ve scrolled ${far.toFixed(1)} metres. We’ve got ${Math.round(Math.max(0, goal - rowed) * 1000).toLocaleString('en-GB')} to go.`;
+  };
+  addEventListener('scroll', () => requestAnimationFrame(say), { passive: true });
+}
+
+// the slogan turns over as it passes the middle of the screen, so nobody misses the second half
+if (wipe?.live) { let on = false; addEventListener('scroll', () => requestAnimationFrame(() => { const b = slogan.getBoundingClientRect(), mid = (b.top + b.height / 2) / innerHeight; const want = on ? mid < .62 : mid < .4; if (want !== on) { on = want; wipe.flip(on); } }), { passive: true }); }
 
 // ---------- photos: scrolling down moves the strip to the left (wide screens only) ----------
 let sideUpdate = () => {};
@@ -328,12 +289,12 @@ function sideways() {
     const last = tr.lastElementChild, pad = parseFloat(getComputedStyle(tr).paddingLeft);
     dist = last.getBoundingClientRect().right - tr.getBoundingClientRect().left + pad - tr.clientWidth;
     if (dist < 40) { sec.classList.remove('pinned'); return; }
-    sec.style.height = (innerHeight + dist) + 'px';
+    sec.style.height = (innerHeight - 64 + dist) + 'px';
     sideUpdate();
   };
   sideUpdate = () => {
     if (!sec.classList.contains('pinned')) return;
-    const p = Math.max(0, Math.min(1, -sec.getBoundingClientRect().top / dist));
+    const p = Math.max(0, Math.min(1, (64 - sec.getBoundingClientRect().top) / dist));
     tr.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
   };
   setup();
@@ -342,85 +303,7 @@ function sideways() {
   tr.querySelectorAll('img').forEach(i => i.complete || i.addEventListener('load', setup, { once: true }));
 }
 
-// ---------- charts ----------
-function svgEl(svg) {
-  const W = svg.clientWidth || 600, H = svg.clientHeight || 300;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.innerHTML = '';
-  const add = (tag, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; };
-  return { W, H, add };
-}
-function nice(range) { const p = 10 ** Math.floor(Math.log10(range / 4)), f = range / 4 / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
-function axes(add, W, H, P, xMin, xMax, yMin, yMax0, yFmt) {
-  const st = nice(yMax0 - yMin || 1), yMax = Math.ceil(yMax0 / st) * st;
-  const x = v => P.l + (v - xMin) / (xMax - xMin) * (W - P.l - P.r);
-  const y = v => H - P.b - (v - yMin) / (yMax - yMin || 1) * (H - P.t - P.b);
-  for (let v = yMin; v <= yMax + 1e-9; v += st) {
-    add('line', { class: 'grid', x1: P.l, x2: W - P.r, y1: y(v), y2: y(v) });
-    add('text', { x: P.l - 8, y: y(v) + 4, 'text-anchor': 'end' }, yFmt(Math.round(v)));
-  }
-  const step = W < 520 ? 2 : 1;
-  for (let d = Math.max(1, xMin); d <= xMax; d += step) add('text', { x: x(d), y: H - 6, 'text-anchor': 'middle' }, d);
-  return { x, y };
-}
-function lineChart(svg, o) {
-  const { W, H, add } = svgEl(svg);
-  const P = { l: 52, r: W < 520 ? 64 : 96, t: 14, b: 26 };
-  const xMin = o.xMin ?? 0, yMin = o.yMin ?? 0;
-  const { x, y } = axes(add, W, H, P, xMin, o.xMax, yMin, o.yMax, o.yFmt);
-  if (o.ref) {
-    add('path', { class: 'tgt', d: o.ref.pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]) + ' ' + y(p[1])).join('') });
-    const e = o.ref.pts[o.ref.pts.length - 1];
-    add('text', { x: x(e[0]) + 6, y: y(e[1]) + 4, class: 'lbl', style: 'fill:var(--or)' }, o.ref.name);
-  }
-  const ends = [];
-  o.series.forEach(s => {
-    if (!s.pts.length) return;
-    const p = add('path', { class: 'ln draw', d: s.pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]) + ' ' + y(p[1])).join('') });
-    p.style.stroke = s.color;
-    p.style.setProperty('--len', p.getTotalLength());
-    if (o.dots) s.pts.forEach(q => { const c = add('circle', { cx: x(q[0]), cy: y(q[1]), r: 3 }); c.style.fill = s.color; });
-    const e = s.pts[s.pts.length - 1];
-    ends.push({ x: x(e[0]), y: y(e[1]), name: s.name, color: s.color });
-  });
-  ends.sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
-  ends.forEach(e => { const t = add('text', { x: e.x + 8, y: e.y + 4, class: 'lbl' }, e.name); t.style.fill = e.color; });
-}
-function barChart(svg, o) {
-  const { W, H, add } = svgEl(svg);
-  const P = { l: 52, r: 16, t: 14, b: 26 };
-  const yMax = Math.ceil(Math.max(o.ref * 1.3, ...o.vals.map(v => v[1])) / 10) * 10;
-  const { x, y } = axes(add, W, H, P, 0.5, o.xMax + 0.5, 0, yMax, o.yFmt);
-  const bw = (W - P.l - P.r) / o.xMax * 0.62;
-  o.vals.forEach(([d, v], i) => {
-    const r = add('rect', { class: 'bar', x: x(d) - bw / 2, y: y(v), width: bw, height: y(0) - y(v), rx: 1 });
-    r.style.fill = v >= o.ref ? 'var(--or)' : 'var(--ink)';
-    r.style.transitionDelay = i * 60 + 'ms';
-  });
-  add('line', { class: 'tgt', x1: P.l, x2: W - P.r, y1: y(o.ref), y2: y(o.ref) });
-}
-
-// ---------- scroll ----------
-function reveal() {
-  const els = [...document.querySelectorAll('.rv, .chart-blk')];
-  if (reduce || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
-  els.forEach(e => { e.classList.add('rv'); if (e.getBoundingClientRect().top < innerHeight * .9) e.classList.add('in'); });
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
-  els.forEach(e => io.observe(e));
-}
-{
-  const prog = $('prog');
-  let ticking = false;
-  const upd = () => {
-    const h = document.documentElement;
-    prog.style.setProperty('--p', h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight));
-    litUpdate(); sideUpdate();
-    ticking = false;
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
-  upd();
-}
+addEventListener('scroll', () => requestAnimationFrame(sideUpdate), { passive: true });
 }
 
 function fmtMin(m) { const t = Math.round(m * 60), h = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), ss = t % 60; return h ? `${h}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${mm}:${String(ss).padStart(2, '0')}`; }

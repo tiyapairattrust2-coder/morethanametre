@@ -8,50 +8,40 @@
 <meta property="og:title" content="More Than a Metre: photos from the challenge">
 <meta name="theme-color" content="#041635">
 <link rel="icon" href="assets/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/kit/kit.css">
+<link rel="stylesheet" href="assets/page.css">
 <style>
-.ghead{padding:clamp(48px,6vw,88px) 0 40px}
-.ghead h1{font-size:clamp(40px,6vw,72px);letter-spacing:-.03em}
-.ghead p{color:var(--soft);margin-top:14px;max-width:52ch}
+.ghead{padding:clamp(32px,4vw,56px) 0 40px}.ghead p{color:var(--soft);margin-top:24px;max-width:52ch}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
 .filters button{min-height:40px;padding:0 16px;border-radius:0;border:0;background:transparent;box-shadow:inset 0 0 0 1px var(--hair2);color:var(--ink);font:600 14px var(--sans);cursor:pointer}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
 .grid{columns:3 300px;column-gap:16px;padding-bottom:96px}
 .grid figure{break-inside:avoid;margin:0 0 16px;cursor:zoom-in}
 .grid img{width:100%;height:auto;display:block;border-radius:0;background:var(--hair);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.grid figure:hover img{transform:scale(1.015)}
 .grid figcaption{font-size:14px;color:var(--soft);margin-top:8px}
 .grid figcaption b{color:var(--or);font:800 16px var(--num);margin-right:6px}
-.empty{padding:64px 0 120px;color:var(--soft)}
 .lb{position:fixed;inset:0;z-index:50;background:rgba(4,10,24,.94);display:grid;grid-template-rows:1fr auto;place-items:center;padding:56px 16px 20px}
 .lb[hidden]{display:none}
 .lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:0}
 .lb p{color:#f3eee6;font-size:15px;margin-top:12px;text-align:center}
-.lb button{position:fixed;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:600 22px var(--sans);cursor:pointer}
+.lb button{position:fixed;width:48px;height:48px;border:0;background:#0a2149;color:#fff;font:600 22px var(--sans);cursor:pointer}
 .lb .x{top:12px;right:12px}.lb .pv{left:12px;top:50%}.lb .nx{right:12px;top:50%}
+main{padding:0 var(--gutter)}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<nav aria-label="Main"><div class="wrap">
-  <a href="./" aria-label="More Than a Metre home"><img class="lg-d" src="assets/logo-dark.png" alt="" width="47" height="30"></a>
-  <div class="links"><a href="./#crew">Crew</a><a href="./#why">Why</a><a href="stats.html">Stats</a><a href="./#challenges">Challenges</a><a href="gallery.html" aria-current="page">Photos</a><a href="./#diary">Diary</a></div>
+<nav aria-label="Main"><a class="logo" href="./" aria-label="More Than a Metre, home"><img src="assets/logo-dark.png" alt="" width="41" height="26"></a>
+  <span class="run" id="run" aria-hidden="true"></span>
+  <div class="links"><a href="./#crew">Crew</a><a href="./#why">Why</a><a href="stats.html">Stats</a><a href="./#challenges">Challenges</a><a href="./#join">Join us</a><a href="gallery.html" aria-current=page>Photos</a><a href="./#diary">Diary</a></div>
   <a class="talk" href="./#support">Need to talk?</a>
-  <a class="btn navd" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate</a>
-</div><div class="progress" id="prog" aria-hidden="true"></div></nav>
+  <a class="btn navd" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate</a></nav>
 
-<main id="main"><div class="wrap">
-  <header class="ghead">
-    <h1>Photos</h1>
-    <p>Photos from every session, wherever each of us is rowing from.</p>
-    <div class="filters" id="filters"></div>
-  </header>
+<main id="main">
+  <header class="ghead"><h1 class="stretch" id="h1"><span>Photos</span></h1><p id="intro">Photos from every session, wherever each of us is rowing from.</p><div class="filters" id="filters"></div></header>
   <div class="grid" id="grid"></div>
-  <p class="empty" id="empty" hidden>No photos yet. They’ll appear here from Day 1.</p>
-</div></main>
+</main>
 
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo">
   <img id="lbImg" alt="">
@@ -61,12 +51,10 @@
   <button class="nx" id="lbN" type="button" aria-label="Next photo">›</button>
 </div>
 
-<footer><div class="wrap">
-  <img class="lg-d" src="assets/logo-dark.png" alt="More Than a Metre" width="56" height="36">
-  <p translate="no">Make Distance Make a Difference.</p>
-  <div class="soc"><a href="./">Back to the challenge</a></div>
-</div></footer>
 
+<footer><img src="assets/logo-dark.png" alt="More Than a Metre" width="47" height="30"><p translate="no">Make Distance Make a Difference.</p><div class="soc" id="soc"><a href="./">Back to the challenge</a></div></footer>
+<div class="dock"><a class="btn navd" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate</a><a class="btn plain" href="./">Home</a></div>
+<script src="assets/kit/core.js"></script><script src="assets/kit/stretch.js"></script><script>Kit.stretch(document.getElementById('h1'), { max: 260 })</script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -75,6 +63,7 @@ let items = [], shown = [], cur = 0, filter = 'all';
 
 fetch('data.json?v=' + Date.now()).then(r => r.json()).then(D => {
   items = (D.gallery || []).slice().reverse();
+  if (!items.length) { items = (D.strip || []).filter(x => x.src).map((x, i) => ({ id: 's' + i, src: x.src, caption: x.alt })); $('intro').textContent = 'Session photos start on Day 1. Until then, this is what you’re sponsoring.'; }
   const jg = D.settings.justgiving;
   if (jg) document.querySelectorAll('.navd').forEach(a => { a.href = jg; a.target = '_blank'; a.rel = 'noopener'; });
   const days = [...new Set(items.map(i => i.day).filter(Boolean))].sort((a, b) => a - b);
@@ -85,7 +74,6 @@ fetch('data.json?v=' + Date.now()).then(r => r.json()).then(D => {
 
 function draw() {
   shown = filter === 'all' ? items : items.filter(i => String(i.day) === filter);
-  $('empty').hidden = !!shown.length;
   $('grid').innerHTML = shown.map((g, i) => `<figure data-i="${i}" tabindex="0"><img src="${esc(g.src)}" alt="${esc(g.caption || 'Photo from the challenge')}" loading="lazy" ${g.w ? `width="${+g.w}" height="${+g.h}"` : ''}><figcaption>${g.day ? `<b>Day ${esc(g.day)}</b>` : ''}${esc(g.caption)}</figcaption></figure>`).join('');
 }
 $('filters').addEventListener('click', e => {
@@ -102,8 +90,6 @@ $('lbX').onclick = close; $('lbP').onclick = () => open(cur - 1); $('lbN').oncli
 $('lb').addEventListener('click', e => { if (e.target === $('lb')) close(); });
 addEventListener('keydown', e => { if ($('lb').hidden) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') open(cur - 1); if (e.key === 'ArrowRight') open(cur + 1); });
 
-const prog = $('prog');
-addEventListener('scroll', () => requestAnimationFrame(() => { const h = document.documentElement; prog.style.setProperty('--p', h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)); }), { passive: true });
 }
 </script>
 </body>
