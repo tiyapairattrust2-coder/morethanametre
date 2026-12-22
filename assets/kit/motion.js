@@ -8,7 +8,8 @@
   // what you see is the same cards cut into strips and bent towards you at the sides.
   // <div class="k-carousel" aria-label="Projects"><ul><li>card</li>...</ul></div>
   // loop: true runs for ever in both directions. auto: seconds between moves, stops for good once someone touches it. onchange(i) fires on each new card.
-  K.carousel = (el, { start = 0, strips = 12, bend = 1.15, loop = false, auto = 0, onchange = null } = {}) => {
+  K.carousel = (el, { start = 0, strips = 12, bend = 1.15, loop = false, auto = 0, spin = 0, onchange = null } = {}) => {
+    if (spin) loop = true;                    // spin: photos a second, turning without a break until hold() is called
     const list = el.querySelector('ul,ol'), cards = [...list.children], n = cards.length; list.className = 'k-scroll'; list.tabIndex = 0;
     list.setAttribute('aria-label', el.getAttribute('aria-label') || 'Cards'); el.setAttribute('role', 'group');
     const stage = document.createElement('div'); stage.className = 'k-stage'; const view = document.createElement('div'); view.setAttribute('aria-hidden', 'true'); view.style.cssText = 'position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none';
@@ -18,12 +19,12 @@
     const bits = cards.map(card => Array.from({ length: strips }, () => { const s = document.createElement('div'); s.className = 'k-strip'; s.innerHTML = card.innerHTML; s.querySelectorAll('img').forEach(x => x.loading = 'eager'); s.querySelectorAll('a,button,[tabindex]').forEach(x => x.tabIndex = -1); s.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); view.append(s); return s; }));
     if (loop) for (const side of ['prepend', 'append']) list[side](...cards.map(() => { const li = document.createElement('li'); li.setAttribute('aria-hidden', 'true'); return li; }));
     const base = loop ? n : 0, mod = v => ((v % n) + n) % n;
-    let w = 0, sw = 0, now = -1;
+    let w = 0, sw = 0, now = -1, turning = false, held = false, touching = false, wait = 0, vp = 0, speed = 0; const pause = ms => { wait = Math.max(wait, performance.now() + ms); };
     const size = () => {
       w = cards[0].offsetWidth; sw = w / strips;
       bits.forEach(b => b.forEach((s, k) => { s.style.width = sw + 1.6 + 'px'; s.style.marginLeft = -sw / 2 + 'px'; [...s.children].forEach(c => c.style.left = -k * sw + 'px'); })); draw();
     };
-    const step = () => w * 1.08, pos = () => list.scrollLeft / w - base;
+    const step = () => w * 1.08, pos = () => turning ? vp : list.scrollLeft / w - base;
     const draw = () => {
       const p = pos(), flat = w * .5, R = w * bend, half = stage.clientWidth;
       bits.forEach((b, i) => { let off = i - p; if (loop) off = mod(off + n / 2) - n / 2; b.forEach((s, k) => {
@@ -36,19 +37,34 @@
       if (c !== now) { now = c; out.textContent = `${c + 1} of ${n}`; if (!loop) { prev.disabled = !c; next.disabled = c === n - 1; } onchange?.(c); }
     };
     const to = (left, how) => list.scrollTo({ left, behavior: how || (K.reduced() ? 'auto' : 'smooth') });
-    const go = i => { if (!loop) return to(K.clamp(i, 0, n - 1) * w); let d = mod(i - Math.round(pos())); if (d > n / 2) d -= n; to((Math.round(pos()) + d + base) * w); };
+    const go = i => { turning = false; if (spin) pause(1800); if (!loop) return to(K.clamp(i, 0, n - 1) * w); let d = mod(i - Math.round(pos())); if (d > n / 2) d -= n; to((Math.round(pos()) + d + base) * w); };
     let id = 0, seen = false; const rest = () => { clearInterval(id); id = 0; auto = 0; };
     const tick = () => { if (seen && !document.hidden && !el.matches(':hover')) go(now + 1); };
     if (auto && !K.reduced()) { id = setInterval(tick, auto * 1000); new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; }, { threshold: .4 }).observe(stage); for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart']) el.addEventListener(ev, e => { if (ev !== 'wheel' || Math.abs(e.deltaX) > Math.abs(e.deltaY)) rest(); }, { passive: true }); }
+    let grab = null;
+    if (spin) {
+      list.style.scrollSnapType = 'none'; let last = 0, raf = 0;
+      const turn = t => {
+        raf = seen ? requestAnimationFrame(turn) : 0; const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+        const go = !held && !touching && !grab && t > wait && !K.reduced();
+        if (!go) { turning = false; speed = 0; return; }
+        if (!turning) { vp = pos(); turning = true; }
+        speed += (spin - speed) * Math.min(1, dt * 3); vp = mod(vp + speed * dt); list.scrollLeft = (vp + base) * w; draw();
+      };
+      new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(turn); } }).observe(stage);
+      el.addEventListener('touchstart', () => { touching = true; turning = false; }, { passive: true });
+      for (const ev of ['touchend', 'touchcancel']) el.addEventListener(ev, () => { touching = false; pause(900); }, { passive: true });
+      list.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { turning = false; pause(900); } }, { passive: true });
+    }
     prev.onclick = () => go(now - 1); next.onclick = () => go(now + 1);
     list.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(now + d); } });
     // a mouse can grab it and throw it
-    let grab = null; list.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) { grab = { x: e.clientX, l: list.scrollLeft, v: 0, px: e.clientX }; } });
-    addEventListener('pointermove', e => { if (!grab) return; grab.v = e.clientX - grab.px; grab.px = e.clientX; if (Math.abs(e.clientX - grab.x) > 4) { list.style.scrollSnapType = 'none'; list.style.cursor = 'grabbing'; list.scrollLeft = grab.l - (e.clientX - grab.x); } });
-    addEventListener('pointerup', () => { if (!grab) return; const g = grab; grab = null; list.style.cursor = ''; if (list.style.scrollSnapType) { to(Math.round((list.scrollLeft - g.v * 7) / w) * w); setTimeout(() => list.style.scrollSnapType = '', 520); } });
-    let q = 0, idle = 0; list.addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; draw(); }); if (loop) { clearTimeout(idle); idle = setTimeout(() => { const p = pos(); if (!grab && (p < -n / 2 || p > n * 1.5 - 1)) to(list.scrollLeft - Math.floor(p / n) * n * w, 'instant'); }, 160); } }, { passive: true });
+    list.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) { turning = false; grab = { x: e.clientX, l: list.scrollLeft, v: 0, px: e.clientX }; } });
+    addEventListener('pointermove', e => { if (!grab) return; grab.v = e.clientX - grab.px; grab.px = e.clientX; if (Math.abs(e.clientX - grab.x) > 4) { grab.moved = true; list.style.scrollSnapType = 'none'; list.style.cursor = 'grabbing'; list.scrollLeft = grab.l - (e.clientX - grab.x); } });
+    addEventListener('pointerup', () => { if (!grab) return; const g = grab; grab = null; list.style.cursor = ''; if (spin) pause(g.moved ? 1100 : 300); if (g.moved) { to(Math.round((list.scrollLeft - g.v * 7) / w) * w); if (!spin) setTimeout(() => list.style.scrollSnapType = '', 520); } });
+    let q = 0, idle = 0; list.addEventListener('scroll', () => { if (turning) return; if (spin) pause(350); if (!q) q = requestAnimationFrame(() => { q = 0; draw(); }); if (loop) { clearTimeout(idle); idle = setTimeout(() => { const p = pos(); if (!grab && !turning && (p < -n / 2 || p > n * 1.5 - 1)) to(list.scrollLeft - Math.floor(p / n) * n * w, 'instant'); }, 160); } }, { passive: true });
     new ResizeObserver(() => { const i = Math.max(0, now); size(); to((i + base) * w, 'instant'); draw(); }).observe(stage);
-    size(); to((start + base) * w, 'instant'); draw(); return { go, stop: rest };
+    size(); to((start + base) * w, 'instant'); draw(); return { go, stop: rest, hold() { held = true; turning = false; }, free(ms = 0) { held = false; wait = performance.now() + ms; } };
   };
 
   // ---- Curved gallery. Photos drift past on a bowed wall. Drag it, or pause it.

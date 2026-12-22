@@ -217,13 +217,30 @@ function crew(people, strip, started) {
   $('cards').innerHTML = deck.map(x => `<li><img src="${esc(x.src)}" alt="${esc(x.alt || 'One of the crew')}" decoding="async" draggable="false"></li>`).join('');
   $('names').innerHTML = people.map((p, k) => `<button type="button" data-k="${k}">${esc(p.name)}${started && !p.cam ? `<small>${f1(p.total)}km</small>` : ''}</button>`).join('');
   const tabs = [...$('names').children];
+  const bio = p => `<p class="b">${esc(p.bio || '')}</p>${p.st ? `<p>${esc(p.st)}</p>` : ''}`;
+  let held = -1, now = 0;                       // held: the person you clicked, or -1 while it's turning
   const show = i => {
-    const who = people.filter(p => has(deck[i], p)), p = who[0] || people[0];
-    tabs.forEach((b, k) => { b.classList.toggle('on', who.includes(people[k])); b.setAttribute('aria-pressed', who.includes(people[k])); });
-    $('about').innerHTML = `<p class="b">${esc(p.bio || '')}</p>${p.st ? `<p>${esc(p.st)}</p>` : ''}`;
+    now = i; const who = held >= 0 ? [people[held]] : people.filter(p => has(deck[i], p));
+    tabs.forEach((b, k) => { b.classList.toggle('on', who.includes(people[k])); b.setAttribute('aria-pressed', held === k); });
+    $('about').innerHTML = bio(who[0] || people[0]);
   };
-  const w = Kit.carousel($('wheel'), { loop: deck.length > 6, auto: 2.8, bend: 2.3, strips: fine ? 12 : 8, onchange: show });
-  $('names').onclick = e => { const b = e.target.closest('button'); if (!b) return; w.stop(); const i = deck.findIndex(x => first(x) === +b.dataset.k); if (i >= 0) w.go(i); };
+  const w = Kit.carousel($('wheel'), { spin: .34, bend: 2.3, strips: fine ? 12 : 8, onchange: show });
+  // keep room for the longest bio, so the page below never jumps as the names change
+  const room = () => { const a = $('about'); a.style.minHeight = ''; a.style.minHeight = Math.max(...people.map(p => { a.innerHTML = bio(p); return a.offsetHeight; })) + 'px'; show(now); };
+  room(); document.fonts?.ready.then(room); let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; room(); } });
+  // click a name and it stops on that person; move off the name (or tap anywhere else) and it carries on
+  const leave = () => { if (held < 0) return; held = -1; show(now); w.free(250); };
+  tabs.forEach((b, k) => {
+    b.onclick = () => {
+      if (held === k) return leave();
+      const i = [deck.findIndex(x => first(x) === k), deck.findIndex(x => has(x, people[k]))].find(j => j >= 0);
+      held = k; w.hold(); if (i >= 0) w.go(i); show(i >= 0 ? i : now);
+    };
+    b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && held === k) leave(); });
+    b.addEventListener('blur', () => { if (held === k) leave(); });
+  });
+  document.addEventListener('pointerdown', e => { if (held >= 0 && !$('names').contains(e.target)) leave(); });
+  new IntersectionObserver(e => { if (!e.at(-1).isIntersecting) leave(); }).observe($('crew'));
 }
 
 // ---------- the boat: four rowers facing backwards and Justin steering, drawn on a 64 by 24 grid ----------
