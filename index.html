@@ -31,23 +31,21 @@
 
 <main id="main">
 <header class="hero" id="top">
-  <div class="cd" id="dayLabel" aria-live="off">Starting soon</div>
-  <h1 class="stretch" id="h1"><span>Four of us are</span><span>rowing 600km</span><span>in 15 days for</span><span>mental health</span></h1>
-  <div class="faces" id="faces"></div>
-  <p class="lede" id="lede">Christmas holidays, one erg each, wherever we happen to be. We row until it adds up to 600km. The money goes to Sport in Mind, and we want £2,800.</p>
-  <div class="money">
-    <p class="sum"><b id="hRaised">£0</b> <span id="hOf">raised of £2,800</span></p>
-    <div class="bar"><i id="hbar"></i></div>
-    <p class="next" id="hNext">Be the first to donate.</p>
-    <div class="acts"><a class="btn primary" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate on JustGiving</a><button class="txt" type="button" id="share3">or share it with a friend</button></div>
+  <div class="open">
+    <div class="cd" id="dayLabel" aria-live="off">Starting soon</div>
+    <h1 class="stretch" id="h1"><span>Four of us are rowing</span><span>600km in 15 days</span><span>for mental health</span></h1>
+  </div>
+  <div class="deck">
+    <div class="course" aria-hidden="true"><canvas id="boat" width="64" height="24"></canvas><div class="line"><i></i></div><div class="marks"><span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span><span>600km</span></div></div>
+    <div class="two">
+      <div class="dist"><p class="stretch" id="togo"><span>600km to go</span></p><p class="b" id="pace"></p></div>
+      <div class="money"><p class="stretch" id="hRaised"><span>£0 of £2,800</span></p>
+        <div class="bar"><i id="hbar"></i></div>
+        <p class="next" id="hNext">Be the first to donate.</p>
+        <div class="acts"><a class="btn primary" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate on JustGiving</a><button class="txt" type="button" id="share3">or share it with a friend</button></div></div>
+    </div>
   </div>
 </header>
-
-<section class="far" data-flood="chalk" aria-label="Distance so far">
-  <p class="stretch" id="togo"><span>600km to go</span></p>
-  <div class="course" aria-hidden="true"><canvas id="boat" width="64" height="24"></canvas><div class="water"><i id="fill"></i></div><div class="marks"><span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span><span>600km</span></div></div>
-  <p class="pace" id="pace"></p>
-</section>
 
 <section class="slogan k-reveal" id="slogan" data-flood="orange" aria-label="Make distance make a difference">
   <p class="stretch" id="slA" data-over translate="no"><span>Make</span><span>distance</span></p>
@@ -55,14 +53,14 @@
   <a class="btn primary" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Help us get there</a>
 </section>
 
-<section class="crew g" id="crew">
+<section class="crew" id="crew" data-flood="chalk">
   <h2>Da crew</h2>
-  <div class="hold" id="ghost" aria-hidden="true"></div>
-  <ol class="list" id="board"></ol>
+  <div class="k-carousel" id="wheel" aria-label="Photos of the crew"><ul id="cards"></ul></div>
+  <div class="names" id="names"></div>
+  <div class="about" id="about" aria-live="off"></div>
 </section>
-<div class="strip" id="strip" hidden><div class="belt" id="belt"></div></div>
 
-<section class="why" id="why" data-flood="chalk">
+<section class="why" id="why">
   <img src="images/team/why.jpg" alt="One of the crew grinning at the camera" loading="lazy" decoding="async" width="800" height="1000">
   <div class="txt">
     <p class="say">Sport is where a lot of us learned that nobody has to struggle alone. So we’re using it to get people talking about mental health.</p>
@@ -74,7 +72,7 @@
   <figure class="photo" id="photo" hidden><img alt="" id="photoImg"><figcaption id="photoCap"></figcaption></figure>
 </section>
 
-<section class="suffer" id="challenges" data-flood="sky" hidden>
+<section class="suffer" id="challenges" data-flood="orange" hidden>
   <div class="g"><h2>Make us suffer</h2><p class="in">Your donation can do more than hit the target. It can get us on camera doing something we’ll regret.</p></div>
   <ol class="prices" id="prices"></ol>
   <div class="g how"><p class="b" id="chHow"></p><p class="rules">Within reason: nothing dangerous, nothing rude, nothing involving food or drink. Any of us can turn a challenge down, and you can swap it for another. Extra distance from challenges counts towards the 600km.</p></div>
@@ -97,13 +95,13 @@
   <div class="track" id="rail"></div>
 </div></section>
 
-<section class="diary g" id="diary" data-flood="sky" hidden>
+<section class="diary g" id="diary" data-flood="chalk" hidden>
   <h2>Diary</h2>
   <div class="entries" id="entries"></div>
 </section>
 
 <section class="help" id="help" data-flood="orange">
-  <p class="stretch" id="mHead"><span>£0 of £2,800</span></p>
+  <h2 class="stretch" id="mHead"><span>280 more tenners</span></h2>
   <div class="g">
     <div class="do"><p class="b" id="mNote">If 280 people give £10, we’re there.</p>
       <div class="acts"><a class="btn" id="jg" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate on JustGiving</a><button class="txt" id="copy" type="button">Copy link</button><a class="txt" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a><span id="follow"></span></div></div>
@@ -127,7 +125,7 @@
 <footer><img src="assets/logo-dark.png" alt="More Than a Metre" width="47" height="30"><p translate="no">Make Distance Make a Difference.</p><div class="soc" id="soc"></div><p class="small">This site doesn’t use cookies or tracking. Donations are taken and handled by JustGiving, under their own privacy policy.</p></footer>
 <div class="dock"><a class="btn navd" href="https://www.justgiving.com/page/more-than-a-metre" target="_blank" rel="noopener">Donate</a><button class="btn plain" type="button" id="share2">Share</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/kit/core.js"></script><script src="assets/kit/reveal.js"></script><script src="assets/kit/stretch.js"></script><script src="assets/kit/scroll.js"></script>
+<script src="assets/kit/core.js"></script><script src="assets/kit/reveal.js"></script><script src="assets/kit/stretch.js"></script><script src="assets/kit/scroll.js"></script><script src="assets/kit/motion.js"></script>
 <script src="assets/main.js"></script>
 </body>
 </html>

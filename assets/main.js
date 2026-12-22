@@ -40,12 +40,20 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), live]).then
 });
 
 // ---------- shape of the page: works before the numbers arrive ----------
-Kit.stretch($('h1'), { max: innerWidth > 1000 ? innerHeight * .165 : 230 });
-const togo = Kit.stretch($('togo'), { max: innerHeight * .5, grow: .6 }), pot = Kit.stretch($('mHead'), { max: innerHeight * .5, grow: .6 });
+// The first screen fits the window exactly: the headline breaks into 4, 3 or 2 lines, whichever fills the space that's left.
+const LINES = [['Four of us are', 'rowing 600km', 'in 15 days for', 'mental health'], ['Four of us are rowing', '600km in 15 days', 'for mental health'], ['Four of us are rowing 600km', 'in 15 days for mental health']];
+const head = Kit.stretch($('h1'), { max: 200 }), hook = () => {
+  const box = $('h1').parentElement, cs = getComputedStyle(box), small = innerWidth < 760;
+  const room = innerHeight - 64 - document.querySelector('.deck').offsetHeight - $('dayLabel').offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 26;
+  for (const l of small ? [LINES[0]] : LINES) { head.set(l); if (head.limit(Math.max(40, room / l.length / .86)) <= room + 6 || l === LINES[2]) break; }
+};
+let hw = 0; addEventListener('resize', () => { if (Math.abs(innerWidth - hw) > 2 || innerWidth > 1000) { hw = innerWidth; hook(); } });
+const raised = Kit.stretch($('hRaised'), { max: 240, grow: .6 });
+const togo = Kit.stretch($('togo'), { max: 240, grow: .6 }), pot = Kit.stretch($('mHead'), { max: innerHeight * .5, grow: .6 });
 Kit.stretch($('slA'), { max: innerHeight * .4, grow: 0 }); Kit.stretch($('slB'), { max: innerHeight * .4, grow: 0 });
-const slogan = $('slogan'), wipe = Kit.reveal(slogan, { under: 'sky', size: 1.25 });
+const slogan = $('slogan'), wipe = Kit.reveal(slogan, { under: 'navy', size: 1.25 });
 if (!wipe?.live) slogan.classList.add('both');
-Kit.smooth(); boat();
+Kit.smooth(); boat(); hook(); document.fonts?.ready.then(hook);
 
 function render(D) {
   const S = D.settings;
@@ -86,43 +94,38 @@ function render(D) {
     if (tick() && !reduce) { const h = setInterval(() => { if (!tick()) clearInterval(h); }, 1000); }
     lab.setAttribute('aria-label', `Day 1 starts ${new Intl.DateTimeFormat('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}).format(new Date(y, mo - 1, d))}`);
   }
-  if (S.charity) $('lede').textContent = `Christmas holidays, one erg each, wherever we happen to be. We row until it adds up to 600km. The money goes to ${S.charity}, and we want ${gbp(S.goal)}.`;
   // ---------- distance ----------
   const km = n => (Number.isInteger(+n.toFixed(1)) ? Math.round(n) : f1(n)) + 'km';
   togo.set([left ? `${km(left)} to go` : `${S.target}km done`]);
-  document.querySelector('.course').style.setProperty('--at', Math.min(1, total / S.target));
+  document.querySelector('.deck').style.setProperty('--at', Math.min(1, total / S.target));
   $('pace').textContent = !left ? `We rowed ${km(total)}. Never again.`
     : done ? `${km(total)} rowed. ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left, so that’s ${km(left / Math.max(1, daysLeft))} a day between us.`
-    : `That’s ${km(left / Math.max(1, daysLeft))} a day between four of us, for ${daysLeft} days. Some of us have never rowed.`;
+    : `One erg each, over the Christmas holidays. That’s ${km(left / Math.max(1, daysLeft))} a day between us, and some of us have never rowed.`;
   metres(total, S.target);
   const grow = (el, frac) => el && requestAnimationFrame(() => requestAnimationFrame(() => el.style.transform = `scaleX(${Math.min(1, Math.max(0, frac))})`));
   grow($('hbar'), S.raised / S.goal);
-  $('hRaised').textContent = gbp(S.raised);
-  $('hOf').textContent = `raised of ${gbp(S.goal)}` + (D._donations ? ` from ${D._donations} ${D._donations === 1 ? 'person' : 'people'}` : '');
+  raised.set([`${gbp(S.raised)} of ${gbp(S.goal)}`]);
+  const from = D._donations ? `${D._donations} ${D._donations === 1 ? 'person has' : 'people have'} given so far. ` : '';
   const nextM = (D.milestones || []).filter(m => S.raised < m.amount).sort((a, b) => a.amount - b.amount)[0];
   const unlock = nextM ? ` <b>${gbp(nextM.amount)}</b> unlocks: ${esc(nextM.text.split('. ')[0].replace(/\.$/, ''))}.` : '';
   if (!S.raised) $('hNext').innerHTML = 'Be the first to donate.' + unlock;
-  else if (nextM) $('hNext').innerHTML = `${gbp(nextM.amount - S.raised)} to the next milestone.` + unlock;
+  else if (nextM) $('hNext').innerHTML = from + `${gbp(nextM.amount - S.raised)} more and we have to do this on camera: ${esc(nextM.text.split('. ')[0].replace(/ on camera$/, '').replace(/\.$/, ''))}.`;
   else if (S.raised < S.goal) $('hNext').textContent = `${gbp(S.goal - S.raised)} to go. Thank you to everyone who’s given so far.`;
   else if (S.raised >= S.goal) $('hNext').textContent = 'Target hit. Thank you. Anything extra still goes to the charity.';
+
+  hook();
 
   // ---------- crew ----------
   const ranked = rowTotal ? [...R].sort((a, b) => b.total - a.total) : R;
   const top = ranked[0]?.total || 0;
   const people = [...ranked.map((r, k) => ({ ...r, rank: rowTotal ? k + 1 : '' })), { ...D.cox, total: 0, cam: true }];
-  $('board').innerHTML = people.map((r, k) => {
-    const lead = !r.cam && top > 0 && r.total === top;
-    let bio = r.bio || '', st = '';
-    if (!r.cam && rowTotal) {
-      const mins = r.min.reduce((a, b) => a + b, 0);
-      const split = mins && r.total ? ` Average split ${mmss(mins * 60 / (r.total * 2))}/500m.` : '';
-      const minD = S.minDaily || 7, hit = r.km.filter(x => x >= minD).length;
-      const pos = lead ? 'In the lead.' : `${f1(top - r.total)}km behind ${ranked[0].name}.`;
-      st = `${pos} Hit the ${minD}km minimum on ${hit} of ${done} days. Best day ${f1(r.best)}km.${split}`;
-    }
-    const km = r.cam ? '' : rowTotal ? `<span class="km">${f1(r.total)}km</span>` : '';
-    return `<li class="cr${lead ? ' lead' : ''}" data-k="${k}"><h3 class="nm">${esc(r.name)}</h3>${km}<p class="bio">${esc(bio)}</p>${st ? `<p class="bio st">${esc(st)}</p>` : ''}${r.photo ? `<img src="${esc(r.photo)}" alt="" loading="lazy" decoding="async">` : ''}</li>`;
-  }).join('');
+  people.forEach(r => {
+    if (r.cam || !rowTotal) return;
+    const mins = r.min.reduce((a, b) => a + b, 0), minD = S.minDaily || 7, hit = r.km.filter(x => x >= minD).length;
+    const split = mins && r.total ? ` Average split ${mmss(mins * 60 / (r.total * 2))}/500m.` : '';
+    r.st = `${r.total === top ? 'In the lead.' : `${f1(top - r.total)}km behind ${ranked[0].name}.`} Hit the ${minD}km minimum on ${hit} of ${done} days. Best day ${f1(r.best)}km.${split}`;
+  });
+  crew(people, (D.strip || []).filter(x => x.src), rowTotal);
 
   // ---------- join us: guest leaderboard ----------
   const gs = [...G].sort((a, b) => b.km - a.km);
@@ -131,24 +134,6 @@ function render(D) {
     : '';
   if (gs.length) $('gSum').textContent = `${gs.length} ${gs.length === 1 ? 'person' : 'people'}, ${f1(guestKm)}km so far.`;
   if (S.instagram) $('joinIg').href = S.instagram;
-  const withPhotos = people.map((p, k) => p.photo ? k : -1).filter(k => k >= 0);
-  if (withPhotos.length) {
-    $('ghost').innerHTML = people.map((p, k) => p.photo ? `<img data-k="${k}" src="${esc(p.photo)}" alt="" loading="lazy" decoding="async">` : '').join('');
-    ghosts();
-  }
-
-  // hero faces
-  const faced = [...D.rowers, D.cox].filter(r => r.photo);
-  if (faced.length) $('faces').innerHTML = faced.map(r => `<figure><img src="${esc(r.photo)}" alt="${esc(r.name)}" decoding="async"><figcaption>${esc(r.name)}</figcaption></figure>`).join('');
-
-  // crew photo strip: the set is repeated twice so the loop is seamless
-  const strip = (D.strip || []).filter(x => x.src);
-  if (strip.length) {
-    const one = strip.map(x => `<img src="${esc(x.src)}" alt="${esc(x.alt || 'One of the crew')}" loading="lazy" decoding="async">`).join('');
-    $('belt').innerHTML = one + one.replace(/alt="[^"]*"/g, 'alt="" aria-hidden="true"');
-    $('belt').style.setProperty('--dur', Math.max(30, strip.length * 7) + 's');
-    $('strip').hidden = false;
-  }
 
   // ---------- why ----------
   if (S.charity) $('charity').innerHTML = `<b>${esc(S.charity)}</b>${S.charityNumber ? `<small>Registered charity ${esc(S.charityNumber)}</small>` : ''}<p>${esc(S.charityWhat || '')} Donations go through JustGiving straight to them.</p>`;
@@ -195,10 +180,11 @@ function render(D) {
   }
 
   // ---------- donate ----------
-  pot.set([`${gbp(S.raised)} of ${gbp(S.goal)}`]);
+  const tens = Math.ceil((S.goal - S.raised) / 10);
+  pot.set([S.raised >= S.goal ? 'We did it' : `${tens} more ${tens === 1 ? 'tenner' : 'tenners'}`]);
   if (S.raised >= S.goal) $('mNote').textContent = 'We hit the target. Thank you. Anything extra still goes straight to the charity.';
   else if (!jg) $('mNote').textContent = `Donations open as soon as our charity partner confirms. When they do, ${Math.ceil(S.goal / 10)} people giving £10 gets us there.`;
-  else $('mNote').textContent = `If ${Math.ceil((S.goal - S.raised) / 10)} more people give £10, we’re there.`;
+  else $('mNote').textContent = `That’s what gets us from ${gbp(S.raised)} to ${gbp(S.goal)}.`;
   const ext = a => Object.assign(a, { href: jg, target: '_blank', rel: 'noopener' });
   if (jg) { document.querySelectorAll('.primary, .navd').forEach(ext); ext($('jg')); }
   else {
@@ -221,37 +207,42 @@ function render(D) {
 
 }
 
-// ---------- crew: the photo beside the list follows the name you're on ----------
-function ghosts() {
-  const list = $('board'), ghost = $('ghost'), rows = [...list.querySelectorAll('.cr')]; let cur = -1;
-  const set = k => {
-    if (k === cur || k < 0) return; cur = k;
-    rows.forEach(r => r.classList.toggle('on', +r.dataset.k === k));
-    ghost.querySelectorAll('img').forEach(i => i.classList.toggle('on', +i.dataset.k === k));
+// ---------- crew: a carousel of photos. The names underneath light up with whoever is in front, and jump to them when tapped ----------
+function crew(people, strip, started) {
+  const has = (x, p) => (x.alt || '').toLowerCase().includes(p.name.toLowerCase());
+  const shots = strip.length ? strip : people.filter(p => p.photo).map(p => ({ src: p.photo, alt: p.name }));
+  if (!shots.length) return $('wheel').remove();
+  const first = x => { const k = people.findIndex(p => has(x, p)); return k < 0 ? 99 : k; };
+  const deck = [...shots].sort((a, b) => first(a) - first(b)); // everyone's photos sit together
+  $('cards').innerHTML = deck.map(x => `<li><img src="${esc(x.src)}" alt="${esc(x.alt || 'One of the crew')}" decoding="async" draggable="false"></li>`).join('');
+  $('names').innerHTML = people.map((p, k) => `<button type="button" data-k="${k}">${esc(p.name)}${started && !p.cam ? `<small>${f1(p.total)}km</small>` : ''}</button>`).join('');
+  const tabs = [...$('names').children];
+  const show = i => {
+    const who = people.filter(p => has(deck[i], p)), p = who[0] || people[0];
+    tabs.forEach((b, k) => { b.classList.toggle('on', who.includes(people[k])); b.setAttribute('aria-pressed', who.includes(people[k])); });
+    $('about').innerHTML = `<p class="b">${esc(p.bio || '')}</p>${p.st ? `<p>${esc(p.st)}</p>` : ''}`;
   };
-  set(0);
-  if (fine) rows.forEach(r => r.addEventListener('mouseenter', () => set(+r.dataset.k)));
-  const near = () => { if (innerWidth < 760) return; const mid = innerHeight * .4; let k = 0; rows.forEach(r => { if (r.getBoundingClientRect().top < mid) k = +r.dataset.k; }); set(k); };
-  addEventListener('scroll', () => requestAnimationFrame(near), { passive: true });
+  const w = Kit.carousel($('wheel'), { loop: deck.length > 6, auto: 2.8, bend: 2.3, strips: fine ? 12 : 8, onchange: show });
+  $('names').onclick = e => { const b = e.target.closest('button'); if (!b) return; w.stop(); const i = deck.findIndex(x => first(x) === +b.dataset.k); if (i >= 0) w.go(i); };
 }
 
 // ---------- the boat: four rowers facing backwards and Justin steering, drawn on a 64 by 24 grid ----------
 function boat() {
-  const c = $('boat'), x = c.getContext('2d'), HAIR = ['#1a120d', '#1a120d', '#0d0906', '#1a120d'], SKIN = ['#e2b08a', '#d9a27a', '#6b4430', '#e2b08a'];
+  const c = $('boat'), x = c.getContext('2d'), CAP = '#f3eee6', SKIN = ['#e2b08a', '#d9a27a', '#6b4430', '#e2b08a'];
   const draw = f => { // f: 0 reach forward, 1 pull, 2 lean back, 3 slide in
     const p = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(X), Math.round(Y), w, h); }, lean = [3, 1, -2, 0][f], hand = [8, 5, 2, 5][f], blade = [-5, 0, 5, 0][f], up = f === 3 ? 4 : 0;
     x.clearRect(0, 0, 64, 24);
     for (let i = 0; i < 4; i++) {
       const X = 8 + i * 12;                                               // seat
-      p('#041635', X + 2, 13, 7, 2);                                      // legs
+      p('#8f9bbb', X + 2, 13, 7, 2);                                      // legs
       for (let k = 0; k < 6; k++) p('#ef6005', X + lean * k / 5, 12 - k, 4, 1);  // back, leaning
-      p(SKIN[i], X + lean, 3, 4, 4); p(HAIR[i], X + lean - 1, 2, 5, 2); p(HAIR[i], X + lean - 1, 4, 1, 2); // head, looking right
+      p(SKIN[i], X + lean, 3, 4, 4); p(CAP, X + lean - 1, 2, 5, 2); p(CAP, X + lean - 1, 4, 1, 2); // head, looking right
       for (let k = 0; k <= 4; k++) p(SKIN[i], X + lean + 2 + (hand - lean - 2) * k / 4, 8 + k * .5, 1, 1); // arms
-      for (let k = 0; k <= 11; k++) p('#4a5672', X + hand + blade * k / 11, 10 + k * (1 - up / 11), 1, 1);  // oar
-      p('#041635', X + hand + blade - 1, 20 - up, 3, 3);                  // blade
+      for (let k = 0; k <= 11; k++) p('#8f9bbb', X + hand + blade * k / 11, 10 + k * (1 - up / 11), 1, 1);  // oar
+      p('#ef6005', X + hand + blade - 1, 20 - up, 3, 3);                  // blade
     }
-    p('#4a5672', 56, 8, 4, 7); p('#d9a27a', 56, 4, 4, 4); p('#1a120d', 56, 3, 5, 2);                        // Justin
-    p('#041635', 1, 15, 62, 1); p('#ef6005', 3, 16, 58, 1); p('#041635', 6, 17, 52, 1);
+    p('#8f9bbb', 56, 8, 4, 7); p('#d9a27a', 56, 4, 4, 4); p('#ef6005', 56, 3, 5, 2);                        // Justin
+    p('#f3eee6', 1, 15, 62, 1); p('#ef6005', 3, 16, 58, 1); p('#ef6005', 6, 17, 52, 1);
   };
   draw(3); if (reduce) return;
   const T = [260, 170, 240, 520]; let f = 0, id = 0, on = false;

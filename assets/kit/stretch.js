@@ -30,6 +30,7 @@
     if (matchMedia('(hover:none)').matches) addEventListener('scroll', () => { const b = box(), p = 1 - (b.top + b.height / 2) / innerHeight; if (p > 0 && p < 1) { x = p; y = b.height * p; hot = performance.now() + 160; loop?.kick(); } }, { passive: true });
     fit(); document.fonts?.ready.then(fit); new ResizeObserver(() => { if (Math.abs(el.clientWidth - .5 - W) > 1) fit(); }).observe(el);
     // set(['New', 'words']) swaps the text and fits it again
-    return { fit, set(words) { el.textContent = ''; el.setAttribute('aria-label', words.join(' ')); lines = make(words.map((text, i) => ({ text, cls: src[i]?.cls || '' }))); fit(); } };
+    // limit(px) changes the largest letter size and fits again
+    return { fit, limit(v) { max = v; fit(); return el.offsetHeight; }, set(words) { el.textContent = ''; el.setAttribute('aria-label', words.join(' ')); lines = make(words.map((text, i) => ({ text, cls: src[i]?.cls || '' }))); fit(); } };
   };
 })();
