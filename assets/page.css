@@ -136,10 +136,10 @@ footer{display:grid;grid-template-columns:auto 1fr auto;gap:20px 40px;align-item
 .sim .p1{padding-left:var(--gutter)}
 .sim .p2,.sim .p3{border-left:3px solid var(--ink)}
 .sim .p0{flex-basis:100vw;background:#041635;color:#f3eee6;justify-content:flex-start;padding:0 var(--gutter) var(--beat) calc(100vw*5/12 + clamp(28px,5vw,88px))}
-.sim .p0 .in{transform:translate3d(calc(var(--p0,0)*-30vw),0,0);opacity:calc(1 - var(--p0,0)*.6)}
+.sim .p0 .in{transform:translate3d(calc(var(--p0,0)*-10vw),0,0);opacity:calc(1 - var(--p0,0)*.4)}
 .sim .p0 .charity{margin-top:0;border-top-color:#f3eee6;max-width:58ch}
 .sim .p0 .charity p{font-size:18px}
-.sim .p1>*{transform:translate3d(calc((1 - var(--p1,1))*18vw),0,0)}
+.sim .p1>*{transform:translate3d(calc((1 - var(--p1,1))*6vw),0,0)}
 .sim .logo{width:max-content;flex:none;margin-bottom:14px}.sim .logo img{display:block;height:clamp(84px,9vw,150px);width:auto;max-width:none}
 .sim h3{font:800 clamp(44px,5.4vw,92px)/.9 var(--sans);font-stretch:62%;letter-spacing:-.01em;max-width:13ch}
 .sim p{font-size:19px;line-height:1.5;max-width:52ch}
@@ -181,6 +181,6 @@ footer{display:grid;grid-template-columns:auto 1fr auto;gap:20px 40px;align-item
   .who1{display:flex;align-items:baseline;gap:12px;padding:22px var(--gutter) 0;color:var(--ink);font:800 clamp(64px,21vw,96px)/.85 var(--sans);font-stretch:62%;letter-spacing:-.01em}
   .who1 small{font:400 18px/1 var(--pixel);color:#c84e00}
   .who1.in{animation:who1 .35s cubic-bezier(.2,.8,.2,1)}
-  .about{padding-top:10px}.about .b{font-size:18px}}
+  .about{padding-top:10px}.about .b{font-size:18px}.about .bioimg{width:min(62%,250px)}}
 @keyframes who1{from{opacity:0;transform:translateY(.25em)}}
 @media(prefers-reduced-motion:reduce){.who1.in{animation:none}}

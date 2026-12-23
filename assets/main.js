@@ -414,7 +414,7 @@ let sideUpdate = () => {};
 function sideways() {
   const sec = $('photos'), tr = $('rail');
   const mq = matchMedia('(prefers-reduced-motion: no-preference)');
-  let dist = 0, navH = 64;
+  let dist = 0, navH = 64, rate = .8;
   const setup = () => {
     tr.style.transform = ''; sec.style.height = ''; sec.classList.remove('pinned');
     if (!mq.matches) return;
@@ -451,12 +451,13 @@ function simPan() {
     dist = tr.scrollWidth - tr.clientWidth;
     if (dist < 40) { sec.classList.remove('pinned'); return; }
     navH = document.querySelector('nav').offsetHeight;
-    sec.style.height = (innerHeight - navH + dist * 1.15) + 'px';
+    rate = innerWidth < 900 ? .6 : .8;            // scroll this many px per px of sideways movement
+    sec.style.height = (innerHeight - navH + dist * rate) + 'px';
     simUpdate();
   };
   simUpdate = () => {
     if (!sec.classList.contains('pinned')) return;
-    const p = Math.max(0, Math.min(1, (navH - sec.getBoundingClientRect().top) / (dist * 1.15)));
+    const p = Math.max(0, Math.min(1, (navH - sec.getBoundingClientRect().top) / (dist * rate)));
     tr.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
     sec.style.setProperty('--p', p.toFixed(3)); const w0 = tr.firstElementChild.offsetWidth; sec.style.setProperty('--p0', Math.min(1, p * dist / w0).toFixed(3)); sec.style.setProperty('--p1', Math.min(1, p * dist / w0).toFixed(3));
   };
