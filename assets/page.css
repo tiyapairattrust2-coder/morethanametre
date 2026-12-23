@@ -174,4 +174,13 @@ footer{display:grid;grid-template-columns:auto 1fr auto;gap:20px 40px;align-item
 @media(prefers-reduced-motion:reduce){.sim .simtrack{flex-direction:column}.sim .panel{flex-basis:auto}.sim .p2,.sim .p3{border-left:0;border-top:3px solid var(--ink)}}
 
 /* phones: smaller crew cards, so you can see the ones either side curving away like on a laptop; names on one line */
-@media(max-width:700px){.crew .k-carousel{--w:min(50vw,34svh)}.names{flex-wrap:nowrap;gap:0 8px}.names button{font-size:clamp(24px,7.6vw,34px)}.names small{font-size:15px}}
+/* phones: one big name for whoever is in front, with their line under it; it changes as the photos turn */
+.who1{display:none}
+@media(max-width:700px){.crew .k-carousel{--w:min(50vw,34svh)}
+  .names{display:none}
+  .who1{display:flex;align-items:baseline;gap:12px;padding:22px var(--gutter) 0;color:var(--ink);font:800 clamp(64px,21vw,96px)/.85 var(--sans);font-stretch:62%;letter-spacing:-.01em}
+  .who1 small{font:400 18px/1 var(--pixel);color:#c84e00}
+  .who1.in{animation:who1 .35s cubic-bezier(.2,.8,.2,1)}
+  .about{padding-top:10px}.about .b{font-size:18px}}
+@keyframes who1{from{opacity:0;transform:translateY(.25em)}}
+@media(prefers-reduced-motion:reduce){.who1.in{animation:none}}

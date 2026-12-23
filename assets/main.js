@@ -52,7 +52,7 @@ let hw = 0; addEventListener('resize', () => { if (Math.abs(innerWidth - hw) > 2
 const raised = Kit.stretch($('hRaised'), { max: 240, grow: .6 });
 const togo = Kit.stretch($('togo'), { max: 240, grow: .6 }), pot = Kit.stretch($('mHead'), { max: innerHeight * .5, grow: .6 });
 Kit.stretch($('slA'), { max: innerHeight * .4, grow: 0 }); Kit.stretch($('slB'), { max: innerHeight * .4, grow: 0 });
-const slogan = $('slogan'), wipe = Kit.reveal(slogan, { under: 'navy', size: innerWidth < 700 ? 2.2 : 1.25 });
+const slogan = $('slogan'), wipe = Kit.reveal(slogan, { under: 'navy', size: innerWidth < 700 ? 1.6 : 1.25 });
 if (!wipe?.live) slogan.classList.add('both');
 Kit.smooth(); boat(); erg(); simPan(); hook(); document.fonts?.ready.then(hook);
 
@@ -232,6 +232,8 @@ function crew(people, strip, started) {
     now = i; const who = held >= 0 ? [people[held]] : people.filter(p => has(deck[i], p));
     tabs.forEach((b, k) => { b.classList.toggle('on', who.includes(people[k])); b.setAttribute('aria-pressed', held === k); });
     $('about').innerHTML = bio(who[0] || people[0]);
+    const one = who[0] || people[0], big = $('who1');
+    if (big.dataset.k !== one.name) { big.dataset.k = one.name; big.innerHTML = `${esc(one.name)}${started && !one.cam ? `<small>${f1(one.total)}km</small>` : ''}`; big.classList.remove('in'); void big.offsetWidth; big.classList.add('in'); }
   };
   const w = Kit.carousel($('wheel'), { spin: .34, bend: innerWidth < 700 ? 1.1 : 2.3, strips: 12, onchange: show });
   // keep room for the longest bio, so the page below never jumps as the names change
