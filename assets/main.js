@@ -52,7 +52,7 @@ let hw = 0; addEventListener('resize', () => { if (Math.abs(innerWidth - hw) > 2
 const raised = Kit.stretch($('hRaised'), { max: 240, grow: .6 });
 const togo = Kit.stretch($('togo'), { max: 240, grow: .6 }), pot = Kit.stretch($('mHead'), { max: innerHeight * .5, grow: .6 });
 Kit.stretch($('slA'), { max: innerHeight * .4, grow: 0 }); Kit.stretch($('slB'), { max: innerHeight * .4, grow: 0 });
-const slogan = $('slogan'), wipe = Kit.reveal(slogan, { under: 'navy', size: 1.25 });
+const slogan = $('slogan'), wipe = Kit.reveal(slogan, { under: 'navy', size: innerWidth < 700 ? 2.2 : 1.25 });
 if (!wipe?.live) slogan.classList.add('both');
 Kit.smooth(); boat(); erg(); simPan(); hook(); document.fonts?.ready.then(hook);
 
@@ -233,7 +233,7 @@ function crew(people, strip, started) {
     tabs.forEach((b, k) => { b.classList.toggle('on', who.includes(people[k])); b.setAttribute('aria-pressed', held === k); });
     $('about').innerHTML = bio(who[0] || people[0]);
   };
-  const w = Kit.carousel($('wheel'), { spin: .34, bend: 2.3, strips: fine ? 12 : 8, onchange: show });
+  const w = Kit.carousel($('wheel'), { spin: .34, bend: innerWidth < 700 ? 1.1 : 2.3, strips: 12, onchange: show });
   // keep room for the longest bio, so the page below never jumps as the names change
   const room = () => { const a = $('about'); a.style.minHeight = ''; a.style.minHeight = Math.max(...people.map(p => { a.innerHTML = bio(p); return a.offsetHeight; })) + 'px'; show(now); };
   room(); document.fonts?.ready.then(room); let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; room(); } });
@@ -411,8 +411,8 @@ if (wipe?.live) { let on = false; addEventListener('scroll', () => requestAnimat
 let sideUpdate = () => {};
 function sideways() {
   const sec = $('photos'), tr = $('rail');
-  const mq = matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
-  let dist = 0;
+  const mq = matchMedia('(prefers-reduced-motion: no-preference)');
+  let dist = 0, navH = 64;
   const setup = () => {
     tr.style.transform = ''; sec.style.height = ''; sec.classList.remove('pinned');
     if (!mq.matches) return;
@@ -440,7 +440,7 @@ addEventListener('scroll', () => requestAnimationFrame(sideUpdate), { passive: t
 var simUpdate; // set inside simPan(), which runs before this line is reached
 function simPan() {
   const sec = $('sim'), tr = $('simTrack'); if (!sec) return;
-  const mq = matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
+  const mq = matchMedia('(prefers-reduced-motion: no-preference)');
   let dist = 0;
   const setup = () => {
     tr.style.transform = ''; sec.style.height = ''; sec.classList.remove('pinned');
@@ -448,14 +448,15 @@ function simPan() {
     sec.classList.add('pinned');
     dist = tr.scrollWidth - tr.clientWidth;
     if (dist < 40) { sec.classList.remove('pinned'); return; }
-    sec.style.height = (innerHeight - 64 + dist * 1.15) + 'px';
+    navH = document.querySelector('nav').offsetHeight;
+    sec.style.height = (innerHeight - navH + dist * 1.15) + 'px';
     simUpdate();
   };
   simUpdate = () => {
     if (!sec.classList.contains('pinned')) return;
-    const p = Math.max(0, Math.min(1, (64 - sec.getBoundingClientRect().top) / (dist * 1.15)));
+    const p = Math.max(0, Math.min(1, (navH - sec.getBoundingClientRect().top) / (dist * 1.15)));
     tr.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
-    sec.style.setProperty('--p', p.toFixed(3)); const w0 = tr.firstElementChild.offsetWidth; sec.style.setProperty('--p0', Math.min(1, p * dist / w0).toFixed(3));
+    sec.style.setProperty('--p', p.toFixed(3)); const w0 = tr.firstElementChild.offsetWidth; sec.style.setProperty('--p0', Math.min(1, p * dist / w0).toFixed(3)); sec.style.setProperty('--p1', Math.min(1, p * dist / w0).toFixed(3));
   };
   setup();
   let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) > 20) { w = innerWidth; setup(); } });

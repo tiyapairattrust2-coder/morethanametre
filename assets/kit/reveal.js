@@ -103,15 +103,17 @@ void main(){
     const at = e => { const b = sec.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, 1 - (e.clientY - b.top) / b.height]; };
     const go = e => { const [x, y] = at(e); if (performance.now() - hand.last > 250) { hand.px = x; hand.py = y; } hand.x = x; hand.y = y; hand.on = 1; hand.last = performance.now(); from[0] = x * W; from[1] = (1 - y) * Hh; };
     for (const ev of ['pointermove', 'pointerdown']) sec.addEventListener(ev, go, { passive: true });
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    for (const ev of ['touchstart', 'touchmove']) sec.addEventListener(ev, e => { const t = e.touches[0]; if (t) go(t); }, { passive: true });
     const splash = (x, y, x0, y0, dt, r, amt) => {
       const asp = W / Hh, f = Math.min(1 / Math.max(dt, .008), 60) * .55;
       run('push', vel.w, { a: vel.r.x, at: [x, y], at0: [x0, y0], add: [(x - x0) * f, (y - y0) * f, 0], r: r * .9, asp }); vel.swap();
       run('push', wet.w, { a: wet.r.x, at: [x, y], at0: [x0, y0], add: [amt, 0, 0], r, asp }); wet.swap();
     };
     const step = (t, dt) => {
-      if (!W) return; const s = Math.min(dt, .033) * 60, px = [1 / vel.r.w, 1 / vel.r.h], R = K.clamp(.085 * size * Math.sqrt(900 / Math.max(500, Hh)), .06, .14) * (W < 600 ? .75 : 1);
+      if (!W) return; const s = Math.min(dt, .033) * 60, px = [1 / vel.r.w, 1 / vel.r.h], R = K.clamp(.085 * size * Math.sqrt(900 / Math.max(500, Hh)), .06, .14 * size) ;
       if (hand.on) { splash(hand.x, hand.y, hand.px, hand.py, dt, R, .34 * s); hand.px = hand.x; hand.py = hand.y; if (performance.now() - hand.last > 120) hand.on = 0; idle = 0; }
-      else if (drift && (idle += dt) > 1.2) { const q = t * .55, x = .5 + .3 * Math.sin(q * 1.3), y = .52 + .24 * Math.sin(q * 2.1 + .6), x0 = .5 + .3 * Math.sin((q - .009 * s) * 1.3), y0 = .52 + .24 * Math.sin((q - .009 * s) * 2.1 + .6); splash(x, y, x0, y0, dt, R * .8, .16 * s); }
+      else if (drift && (idle += dt) > (coarse ? .2 : 1.2)) { const q = t * .55, x = .5 + .3 * Math.sin(q * 1.3), y = .52 + .24 * Math.sin(q * 2.1 + .6), x0 = .5 + .3 * Math.sin((q - .009 * s) * 1.3), y0 = .52 + .24 * Math.sin((q - .009 * s) * 2.1 + .6); splash(x, y, x0, y0, dt, R * (coarse ? 1 : .8), (coarse ? .3 : .16) * s); }
       run('move', vel.w, { a: vel.r.x, vel: vel.r.x, dt: dt, keep: Math.pow(.985, s) }); vel.swap();
       run('div', dv, { vel: vel.r.x, px });
       for (let i = 0; i < 10; i++) { run('press', pr.w, { a: pr.r.x, d: dv.x, px }); pr.swap(); }

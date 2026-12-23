@@ -128,44 +128,50 @@ footer{display:grid;grid-template-columns:auto 1fr auto;gap:20px 40px;align-item
 /* chosen charity: Sport In Mind logo (used with their permission) */
 .charity .lbl{display:block;font-size:15px;color:var(--quiet);margin-bottom:10px}.charity .simlink{display:inline-block;vertical-align:middle;background:#f3eee6;padding:12px 16px}.charity .simlink:focus-visible{outline:3px solid var(--or);outline-offset:3px}.charity .simlogo{display:block;height:clamp(54px,5vw,72px);width:auto}.charity .simlink+small{display:block;margin:8px 0 0}
 
-/* Sport In Mind: three panels in a row. On wide screens the row is pinned and slides left as you scroll */
-.sim{padding:var(--beat) 0}
-.sim .simtrack{display:flex;gap:0;padding:0 var(--gutter);overflow-x:auto;scrollbar-width:none;align-items:stretch}
-.sim .panel{flex:0 0 min(84vw,880px);padding:0 clamp(28px,4vw,72px) 0 0;display:flex;flex-direction:column;justify-content:center;gap:18px}
-.sim .panel+.panel{border-left:3px solid var(--ink);padding-left:clamp(28px,4vw,72px)}
-.sim .lbl{font-size:15px;color:var(--quiet)}
-.sim .logo{width:max-content;flex:none}.sim .logo img{display:block;height:clamp(84px,9vw,150px);width:auto;max-width:none}
+/* Sport In Mind. Four panels in a row: the navy 'chosen charity' panel carries on from the why section, then the
+   row is pinned and slides left as you scroll, on phones as well as laptops. Reduced motion: the panels just stack. */
+.sim{background:#f3eee6;--slide:1}
+.sim .simtrack{display:flex;align-items:stretch}
+.sim .panel{flex:0 0 min(84vw,880px);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:var(--beat) clamp(28px,4vw,72px)}
+.sim .p1{padding-left:var(--gutter)}
+.sim .p2,.sim .p3{border-left:3px solid var(--ink)}
+.sim .p0{flex-basis:100vw;background:#041635;color:#f3eee6;justify-content:flex-start;padding:0 var(--gutter) var(--beat) calc(100vw*5/12 + clamp(28px,5vw,88px))}
+.sim .p0 .in{transform:translate3d(calc(var(--p0,0)*-30vw),0,0);opacity:calc(1 - var(--p0,0)*.6)}
+.sim .p0 .charity{margin-top:0;border-top-color:#f3eee6;max-width:58ch}
+.sim .p0 .charity p{font-size:18px}
+.sim .p1>*{transform:translate3d(calc((1 - var(--p1,1))*18vw),0,0)}
+.sim .logo{width:max-content;flex:none;margin-bottom:14px}.sim .logo img{display:block;height:clamp(84px,9vw,150px);width:auto;max-width:none}
 .sim h3{font:800 clamp(44px,5.4vw,92px)/.9 var(--sans);font-stretch:62%;letter-spacing:-.01em;max-width:13ch}
 .sim p{font-size:19px;line-height:1.5;max-width:52ch}
-.sim .go{font-size:18px;text-underline-offset:.3em;width:max-content}
-.sim .go:hover{color:var(--or)}
+.sim .go{font-size:18px;text-underline-offset:.3em;width:max-content}.sim .go:hover{color:var(--or)}
 .sim .walk{list-style:none;display:flex;align-items:flex-end;gap:10px;margin-top:10px}
 .sim .walk li{font:400 20px/1 var(--pixel);padding:10px 12px 0;border-left:3px solid var(--or);color:var(--ink)}
 .sim .walk li:nth-child(1){height:34px}.sim .walk li:nth-child(2){height:58px}.sim .walk li:nth-child(3){height:82px}.sim .walk li:nth-child(4){height:120px;color:var(--or)}
 .sim .buys{display:grid;grid-template-columns:1fr 1fr;gap:22px 40px;margin:6px 0 4px}
 .sim .buys dt{font:400 clamp(44px,4.6vw,76px)/1 var(--pixel);color:var(--or)}
-.sim .buys dd{font-size:17px;margin-top:6px;max-width:26ch}
+.sim .buys dd{font-size:17px;margin:6px 0 0;max-width:26ch}
 .sim .buys .big{grid-column:1/-1;border-top:3px solid var(--ink);padding-top:18px}
 .sim .buys .big dt{font-size:clamp(52px,6vw,104px);color:var(--ink)}
 .sim .btn{width:max-content}
-.sim.pinned{padding:0}
-.sim.pinned .pin{position:sticky;top:var(--nav);height:calc(100svh - var(--nav));display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-.sim.pinned .simtrack{overflow:visible;will-change:transform;height:min(640px,calc(100svh - var(--nav) - 80px))}
-@media(max-width:899px){.sim .simtrack{flex-direction:column;overflow:visible;gap:56px}.sim .panel{flex:none;width:auto;padding:0}.sim .panel+.panel{border-left:0;border-top:3px solid var(--ink);padding:40px 0 0}.sim .buys{grid-template-columns:1fr}}
-.sim .buys dd{margin:6px 0 0}.sim .logo{margin-bottom:14px}
-
-/* the charity line that ends the navy 'why' section is now the first panel of the stage: it carries on in navy,
-   then slides off to the left as the cream panels come in from the right */
-.sim{padding:0;background:#f3eee6}
-.sim .simtrack{padding:0}
-.sim .panel{padding:var(--beat) clamp(28px,4vw,72px)}
-.sim .panel.p1{padding-left:var(--gutter)}
-.sim .p0{background:#041635;color:#f3eee6;flex:0 0 100vw;justify-content:flex-start;padding:0 var(--gutter) var(--beat) calc(100vw*5/12 + clamp(28px,5vw,88px))}
-.sim .p0 .in{transform:translate3d(calc(var(--p0,0)*-30vw),0,0);opacity:calc(1 - var(--p0,0)*.6)}
-.sim .p0 .charity{margin-top:0;border-top-color:#f3eee6;max-width:58ch}
-.sim .p0 .charity p{font-size:18px}
-.sim.pinned .simtrack{height:100%}
-.sim.pinned .p0{justify-content:flex-start;padding-top:0}
-.sim .p1{border-left:0}
-@media(max-width:899px){.sim .simtrack{gap:0}.sim .panel{padding:48px var(--gutter)}.sim .panel+.panel{border-top:0;padding-top:48px}.sim .p1{padding-top:56px}.sim .p0{padding:0 var(--gutter) 48px}.sim .p2,.sim .p3{border-top:3px solid var(--ink)!important;margin:0 var(--gutter);padding-inline:0}}
+.sim.pinned .pin{position:sticky;top:var(--nav);height:calc(100svh - var(--nav));overflow:hidden}
+.sim.pinned .simtrack{height:100%;will-change:transform}
+.sim.pinned .p0{padding-top:0}
 @media(max-width:860px){.sim .p0{padding-left:var(--gutter)}}
+/* phones: every panel is one screen wide and sized to fit above the Donate bar */
+@media(max-width:899px){
+  .sim .panel{flex-basis:100vw;padding:28px var(--gutter);gap:14px}
+  .sim .p2,.sim .p3{border-left:0}
+  .sim.pinned .panel{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .sim.pinned .p0{justify-content:center}
+  .sim .logo{margin-bottom:4px}.sim .logo img{height:76px}
+  .sim h3{font-size:clamp(40px,11.5vw,54px)}
+  .sim p{font-size:16px}
+  .sim .walk li{font-size:15px;padding:8px 8px 0}.sim .walk li:nth-child(4){height:100px}
+  .sim .buys{gap:14px 20px}.sim .buys dt{font-size:40px}.sim .buys dd{font-size:15px}.sim .buys .big{padding-top:12px}.sim .buys .big dt{font-size:44px}
+  .sim:not(.pinned) .p2,.sim:not(.pinned) .p3{border-top:3px solid var(--ink)}
+  .sim:not(.pinned) .simtrack{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.sim .simtrack{flex-direction:column}.sim .panel{flex-basis:auto}.sim .p2,.sim .p3{border-left:0;border-top:3px solid var(--ink)}}
+
+/* phones: smaller crew cards, so you can see the ones either side curving away like on a laptop; names on one line */
+@media(max-width:700px){.crew .k-carousel{--w:min(50vw,34svh)}.names{flex-wrap:nowrap;gap:0 8px}.names button{font-size:clamp(24px,7.6vw,34px)}.names small{font-size:15px}}
