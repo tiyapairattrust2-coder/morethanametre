@@ -317,7 +317,7 @@ function erg() {
 
 // ---------- the boat: four rowers facing backwards and Justin steering, drawn on a 64 by 24 grid ----------
 function boat() {
-  const c = $('boat'), x = c.getContext('2d'), CAP = '#f3eee6', SKIN = ['#e2b08a', '#6b4430', '#d9a27a', '#e2b08a']; // bow to stroke: Jeffrey, Michael, James, Trust
+  const c = $('boat'), x = c.getContext('2d'), CAP = '#f3eee6', SKIN = ['#e2b08a', '#6b4430', '#d9a27a', '#e2b08a']; // bow to stroke: Jeffery, Michael, James, Trust
   const draw = f => { // f: 0 reach forward, 1 pull, 2 lean back, 3 slide in
     const p = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(X), Math.round(Y), w, h); }, lean = [3, 1, -2, 0][f], hand = [8, 5, 2, 5][f], blade = [-5, 0, 5, 0][f], up = f === 3 ? 4 : 0;
     x.clearRect(0, 0, 64, 24);
@@ -358,7 +358,7 @@ function boat() {
   boatTo = v => { target = v; if (!started) run(); else deck.style.setProperty('--bat', v); };
 
   // ---------- hover a rower to see who it is; click Justin and he shouts ----------
-  const WHO = ['Jeffrey', 'Michael', 'James', 'Trust'], course = c.parentElement;
+  const WHO = ['Jeffery', 'Michael', 'James', 'Trust'], course = c.parentElement;
   const tag = document.createElement('div'); tag.className = 'who'; course.append(tag);
   const SHOUTS = ['ROW!'];
   let last = -1, shouting = 0;

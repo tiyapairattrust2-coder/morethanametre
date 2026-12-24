@@ -42,7 +42,7 @@
       "photo": "images/team/michael-1.jpg"
     },
     {
-      "name": "Jeffrey",
+      "name": "Jeffery",
       "target": 105,
       "bio": "Dude. I have rowed like 2 times in my life.",
       "photo": "images/team/jeffrey-2.jpg",
@@ -85,7 +85,7 @@
   "strip": [
     {
       "src": "images/team/jeffrey-2.jpg",
-      "alt": "Jeffrey"
+      "alt": "Jeffery"
     },
     {
       "src": "images/team/michael-1.jpg",
@@ -97,11 +97,11 @@
     },
     {
       "src": "images/team/jeffrey-3.jpg",
-      "alt": "Jeffrey in a Santa hat, next to a cat"
+      "alt": "Jeffery in a Santa hat, next to a cat"
     },
     {
       "src": "images/team/jeffrey-1.jpg",
-      "alt": "Jeffrey"
+      "alt": "Jeffery"
     },
     {
       "src": "images/team/trust-1.jpg",
@@ -121,7 +121,7 @@
     },
     {
       "src": "images/team/james-jeffrey.jpg",
-      "alt": "James and Jeffrey"
+      "alt": "James and Jeffery"
     },
     {
       "src": "images/team/james-2.jpg",
@@ -141,15 +141,15 @@
     },
     {
       "src": "images/team/strip-jeffrey-bow.jpg",
-      "alt": "Jeffrey with a Hello Kitty bow"
+      "alt": "Jeffery with a Hello Kitty bow"
     },
     {
       "src": "images/team/strip-dog.jpg",
-      "alt": "Jeffrey with a dog filter"
+      "alt": "Jeffery with a dog filter"
     },
     {
       "src": "images/team/strip-kitty-dark.jpg",
-      "alt": "Jeffrey with Hello Kitty stickers in the dark"
+      "alt": "Jeffery with Hello Kitty stickers in the dark"
     },
     {
       "src": "images/team/strip-james-cap.jpg",
@@ -177,7 +177,7 @@
     },
     {
       "src": "images/team/strip-jeffrey-selfie.jpg",
-      "alt": "Jeffrey"
+      "alt": "Jeffery"
     }
   ],
   "guests": []
