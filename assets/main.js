@@ -54,7 +54,7 @@ const togo = Kit.stretch($('togo'), { max: 240, grow: .6 }), pot = Kit.stretch($
 Kit.stretch($('slA'), { max: innerHeight * .4, grow: 0 }); Kit.stretch($('slB'), { max: innerHeight * .4, grow: 0 });
 const slogan = $('slogan'), wipe = Kit.reveal(slogan, { under: 'navy', size: innerWidth < 700 ? 1.6 : 1.25 });
 if (!wipe?.live) slogan.classList.add('both');
-Kit.smooth(); boat(); erg(); simPan(); reel(); hook(); document.fonts?.ready.then(hook);
+Kit.smooth(); boat(); erg(); simPan(); hook(); document.fonts?.ready.then(hook);
 
 function render(D) {
   const S = D.settings;
@@ -313,22 +313,6 @@ function erg() {
   const T = [300, 260, 340, 700]; let f = 0, id = 0;
   const go = () => { draw(f); id = setTimeout(() => { f = (f + 1) % 4; go(); }, T[f]); };
   new IntersectionObserver(e => { clearTimeout(id); if (e.at(-1).isIntersecting) go(); }).observe(c);
-}
-
-// ---------- intro reel: plays muted while on screen, pauses when you scroll away; tap to pause, button for sound ----------
-function reel() {
-  const v = $('reelVid'), b = $('reelSnd'); if (!v) return;
-  let mine = false;                                     // true once someone has paused it themselves
-  if (reduce) { v.controls = true; b.hidden = true; return; }
-  new IntersectionObserver(e => {
-    const on = e.at(-1).isIntersecting;
-    if (on && !mine) { v.preload = 'auto'; v.play().catch(() => { v.controls = true; }); } else if (!on) v.pause();
-  }, { threshold: .5 }).observe(v);
-  v.addEventListener('click', () => { if (v.paused) { mine = false; v.play(); } else { mine = true; v.pause(); } });
-  b.addEventListener('click', () => {
-    v.muted = !v.muted; b.setAttribute('aria-pressed', String(!v.muted)); b.textContent = v.muted ? 'Sound on' : 'Sound off';
-    if (!v.muted) { if (v.currentTime > 47) v.currentTime = 0; mine = false; v.play(); }
-  });
 }
 
 // ---------- the boat: four rowers facing backwards and Justin steering, drawn on a 64 by 24 grid ----------
