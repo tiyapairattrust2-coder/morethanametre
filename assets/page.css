@@ -184,3 +184,15 @@ footer{display:grid;grid-template-columns:auto 1fr auto;gap:20px 40px;align-item
   .about{padding-top:10px}.about .b{font-size:18px}.about .bioimg{width:min(62%,250px)}}
 @keyframes who1{from{opacity:0;transform:translateY(.25em)}}
 @media(prefers-reduced-motion:reduce){.who1.in{animation:none}}
+
+/* intro reel: navy, text left and the phone-shaped video right (the why section below has its picture on the left) */
+.reel{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;gap:clamp(28px,5vw,88px);padding:var(--beat) var(--gutter) calc(var(--beat) + 12px);background:#041635;color:#f3eee6}
+.reel h2{font-size:clamp(52px,7vw,124px);line-height:.88}
+.reel p{font-size:19px;line-height:1.5;max-width:46ch;margin-top:22px}
+.reel .ig{display:inline-block;margin-top:22px;font-size:18px;color:#f3eee6;text-underline-offset:.3em}.reel .ig:hover{color:var(--or)}
+.reel .screen{position:relative;justify-self:center;width:min(100%,calc(min(76svh,780px)*9/16));aspect-ratio:9/16;box-shadow:12px 12px 0 var(--or);background:#000}
+.reel video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
+.reel .snd{position:absolute;left:12px;bottom:12px;min-height:40px;padding:0 14px;border:0;background:#f3eee6;color:#041635;font:400 16px/1 var(--pixel);cursor:pointer}
+.reel .snd[aria-pressed=true]{background:var(--or);color:#041635}
+.reel .snd:focus-visible,.reel video:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+@media(max-width:860px){.reel{grid-template-columns:minmax(0,1fr);padding-block:56px 64px}.reel .screen{width:min(100%,440px);box-shadow:8px 8px 0 var(--or)}.reel h2{font-size:clamp(48px,14vw,72px)}.reel p{font-size:17px}}
