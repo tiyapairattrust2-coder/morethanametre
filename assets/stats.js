@@ -26,8 +26,25 @@ const moveTip = e => { const x = Math.min(innerWidth - tip.offsetWidth - 12, e.c
 const hideTip = () => tip.classList.remove('on');
 document.addEventListener('pointermove', e => { const t = e.target.closest?.('[data-tip]'); if (t) showTip(t.dataset.tip, e); else if (!e.target.closest?.('.hit')) hideTip(); });
 
+// ---------- every single row, straight from the erg screens ----------
+// data.json "rows": who, m (metres), s (seconds), and optional splits as [label, seconds, metres]
+// rounds .05 down, like the Concept2 screen does
+const tenths = s => { const t = Math.ceil(s * 10 - .501); return `${Math.floor(t / 600)}:${String(Math.floor(t % 600 / 10)).padStart(2, '0')}.${t % 10}`; };
+const pace = (s, m) => tenths(s / m * 500);
+const clock = s => Math.abs(s - Math.round(s)) > .04 ? tenths(s) : mmss(s);
+function everyRow(D) {
+  const rows = (D.rows || []).filter(r => r.m > 0 && r.s > 0); if (!rows.length || demo) return '';
+  const who = [...new Set(rows.map(r => r.who))].map(n => { const l = rows.filter(r => r.who === n); return { n, l, m: l.reduce((a, r) => a + r.m, 0), s: l.reduce((a, r) => a + r.s, 0) }; }).sort((a, b) => b.m - a.m);
+  return `<section class="blk"><h2>Every row</h2><p class="sub">Each time and split, straight off the erg screens. A split is how long 500m takes, so lower is faster.</p>
+    <div class="rows">${who.map(w => { const best = w.l.length > 1 ? Math.min(...w.l.map(r => r.s / r.m)) : 0; return `<article class="panel"><header><h3>${esc(w.n)}</h3><p>${int(w.m)}m in ${w.s < 3600 ? Math.round(w.s / 60) + 'm' : hm(w.s / 60)}</p></header>
+      <div class="tw"><table><thead><tr><th>Row</th><th>Distance</th><th>Time</th><th>Split</th></tr></thead><tbody>${w.l.map((r, i) =>
+        `<tr${best && r.s / r.m === best ? ' class="best"' : ''}><td>${i + 1}</td><td>${int(r.m)}m</td><td>${clock(r.s)}</td><td>${pace(r.s, r.m)}</td></tr>`
+        + (r.splits || []).map(x => `<tr class="sp"><td>${esc(x[0])}</td><td>${int(x[2])}m</td><td>${clock(x[1])}</td><td>${pace(x[1], x[2])}</td></tr>`).join('')).join('')}</tbody></table></div></article>`; }).join('')}</div></section>`;
+}
+
 function render(D) {
   const S = D.settings, log = (D.log || []).slice().sort((a, b) => a.day - b.day);
+  if (!log.length && !demo && (D.rows || []).length) { $('intro').textContent = 'Every time and split so far, updated as each of us logs a row.'; $('out').innerHTML = everyRow(D); return; }
   if (!log.length) {
     $('out').innerHTML = `<div class="panel empty"><h2>Day 1 is on ${new Intl.DateTimeFormat('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}).format(new Date(S.start))}</h2>
       <p>Nothing to show yet. As soon as we log the first session, this page fills up with who’s rowed the most, how long it took, our splits and a few silly comparisons.</p>
@@ -90,6 +107,8 @@ function render(D) {
 
   <section class="blk"><h2>Awards so far</h2><p class="sub">Handed out automatically. Arguments go in the group chat.</p>
     <ul class="panel aw" style="padding-top:0;padding-bottom:0">${awards(R, log)}</ul></section>
+
+  ${everyRow(D)}
 
   <section class="blk"><details><summary>Show every number as a table</summary><div class="tw">${table(R, log)}</div></details></section>`;
 
