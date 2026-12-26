@@ -44,8 +44,8 @@ function everyRow(D) {
 
 function render(D) {
   const S = D.settings, log = (D.log || []).slice().sort((a, b) => a.day - b.day);
-  if (!log.length && !demo && (D.rows || []).length) { $('intro').textContent = 'Every time and split so far, updated as each of us logs a row.'; $('out').innerHTML = everyRow(D); return; }
-  if (!log.length) {
+  const loose = demo ? [] : (D.rows || []).filter(x => x.m > 0 && x.s > 0 && !x.day); // rows that aren't part of a logged day still count
+  if (!log.length && !loose.length) {
     $('out').innerHTML = `<div class="panel empty"><h2>Day 1 is on ${new Intl.DateTimeFormat('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}).format(new Date(S.start))}</h2>
       <p>Nothing to show yet. As soon as we log the first session, this page fills up with who’s rowed the most, how long it took, our splits and a few silly comparisons.</p>
       <a href="stats.html?demo">See what it’ll look like, with made-up numbers</a></div>`;
@@ -54,22 +54,23 @@ function render(D) {
   const R = D.rowers.map((r, i) => {
     const km = log.map(d => +d.km?.[i] || 0), min = log.map(d => +d.min?.[i] || 0);
     const sessions = km.map((k, j) => ({ day: log[j].day, km: k, min: min[j], split: k && min[j] ? min[j] * 60 / (k * 2) : null })).filter(s => s.km > 0);
-    const total = km.reduce((a, b) => a + b, 0), mins = min.reduce((a, b) => a + b, 0);
-    const timed = sessions.filter(s => s.split);
+    const own = loose.filter(x => x.who === r.name).map(x => ({ km: x.m / 1000, min: x.s / 60, split: x.s / x.m * 500 })), base = own.reduce((a, x) => a + x.km, 0);
+    const total = km.reduce((a, b) => a + b, 0) + base, mins = min.reduce((a, b) => a + b, 0) + own.reduce((a, x) => a + x.min, 0);
+    const timed = [...sessions.filter(s => s.split), ...own];
     const tKm = timed.reduce((a, s) => a + s.km, 0), tMin = timed.reduce((a, s) => a + s.min, 0);
-    const mean = sessions.length ? total / sessions.length : 0;
+    const mean = sessions.length ? (total - base) / sessions.length : 0;
     const sd = sessions.length > 1 ? Math.sqrt(sessions.reduce((a, s) => a + (s.km - mean) ** 2, 0) / sessions.length) : 0;
     // Concept2's own display formulas: watts = 2.80 / pace³ (pace in seconds per metre); kcal per hour = 4 × watts + 300
     const kcal = timed.reduce((a, s) => { const p = s.split / 500, w = 2.8 / p ** 3; return a + (4 * w + 300) * s.min / 60; }, 0);
-    return { ...r, i, col: COL[i % 4], km, min, sessions, total, mins, split: tKm ? tMin * 60 / (tKm * 2) : null, kcal, sd, mean };
+    return { ...r, base, own, count: sessions.length + own.length, i, col: COL[i % 4], km, min, sessions, total, mins, split: tKm ? tMin * 60 / (tKm * 2) : null, kcal, sd, mean };
   });
   const guestKm = (D.guests || []).reduce((a, g) => a + (g.name ? +g.km || 0 : 0), 0); // people who joined us count towards the 600km
   const total = R.reduce((a, r) => a + r.total, 0) + guestKm, mins = R.reduce((a, r) => a + r.mins, 0);
-  const tAll = R.flatMap(r => r.sessions.filter(s => s.split));
+  const tAll = R.flatMap(r => [...r.sessions.filter(s => s.split), ...r.own]);
   const avgSplit = tAll.length ? tAll.reduce((a, s) => a + s.min, 0) * 60 / (tAll.reduce((a, s) => a + s.km, 0) * 2) : null;
-  const sessions = R.reduce((a, r) => a + r.sessions.length, 0), kcal = R.reduce((a, r) => a + r.kcal, 0);
+  const sessions = R.reduce((a, r) => a + r.count, 0), kcal = R.reduce((a, r) => a + r.kcal, 0);
 
-  $('intro').textContent = `Day ${log.length} of ${S.days}. Every metre, minute and split so far, updated as each of us logs a session.`;
+  $('intro').textContent = !log.length ? 'Every metre, minute and split so far, updated as each of us logs a row.' : `Day ${log.length} of ${S.days}. Every metre, minute and split so far, updated as each of us logs a session.`;
 
   const far = [
     [total / 2, 'laps of Dorney Lake'],
@@ -96,7 +97,9 @@ function render(D) {
       <div class="panel cp"><h3>Time taken</h3><p class="cap">Hours on the erg per person</p><svg id="cTime"></svg></div>
     </div></section>
 
-  <section class="blk"><h2>The race</h2><p class="sub">Running total for each of us, day by day. The dashed line is the ${S.minDaily || 7}km a day minimum. There's no cap, so whoever rows the most wins.</p>
+  ${everyRow(D)}
+
+  ${!log.length ? '' : `<section class="blk"><h2>The race</h2><p class="sub">Running total for each of us, day by day. The dashed line is the ${S.minDaily || 7}km a day minimum. There's no cap, so whoever rows the most wins.</p>
     <div class="panel cp"><svg id="cRace"></svg>${legend(R)}<button class="btn ghost rbtn" type="button" id="replay">Replay the race</button></div></section>
 
   <section class="blk"><h2>Splits</h2><p class="sub">Average time per 500m in each session. Lower is faster.</p>
@@ -108,20 +111,19 @@ function render(D) {
   <section class="blk"><h2>Awards so far</h2><p class="sub">Handed out automatically. Arguments go in the group chat.</p>
     <ul class="panel aw" style="padding-top:0;padding-bottom:0">${awards(R, log)}</ul></section>
 
-  ${everyRow(D)}
-
-  <section class="blk"><details><summary>Show every number as a table</summary><div class="tw">${table(R, log)}</div></details></section>`;
+  <section class="blk"><details><summary>Show every number as a table</summary><div class="tw">${table(R, log)}</div></details></section>`}`;
 
   const draw = () => {
-    hbars($('cMetres'), R.map(r => ({ name: r.name, col: r.col, v: r.total * 1000, label: int(r.total * 1000) + 'm', tip: `<b>${esc(r.name)}</b><br>${int(r.total * 1000)}m in ${r.sessions.length} sessions<br>${r.target}km is the minimum` })));
+    hbars($('cMetres'), R.map(r => ({ name: r.name, col: r.col, v: r.total * 1000, label: int(r.total * 1000) + 'm', tip: `<b>${esc(r.name)}</b><br>${int(r.total * 1000)}m in ${r.count} ${r.count === 1 ? 'session' : 'sessions'}<br>${r.target}km is the minimum` })));
     hbars($('cTime'), R.map(r => ({ name: r.name, col: r.col, v: r.mins, label: hm(r.mins), tip: `<b>${esc(r.name)}</b><br>${hm(r.mins)} on the erg${r.split ? `<br>Average split ${mmss(r.split)}/500m` : ''}` })));
+    if (!log.length) return;
     race($('cRace'), R, log, S, log.length);
     splits($('cSplit'), R, log, S);
     heat($('heat'), R, log, S);
   };
   draw();
   let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) > 30) { w = innerWidth; draw(); } });
-  $('replay').onclick = () => {
+  if ($('replay')) $('replay').onclick = () => {
     let d = 0; const btn = $('replay'); btn.disabled = true;
     const step = () => { d++; race($('cRace'), R, log, S, d); if (d < log.length) setTimeout(step, reduce ? 0 : 450); else btn.disabled = false; };
     step();
@@ -190,7 +192,7 @@ function lines(svg, o) {
 }
 
 function race(svg, R, log, S, upTo) {
-  const series = R.map(r => { let c = 0; return { name: r.name, col: r.col, pts: [[0, 0], ...log.slice(0, upTo).map((d, j) => [d.day, c += r.km[j]])] }; });
+  const series = R.map(r => { let c = r.base; return { name: r.name, col: r.col, pts: [[0, c], ...log.slice(0, upTo).map((d, j) => [d.day, c += r.km[j]])] }; });
   lines(svg, { xMin: 0, xMax: S.days, yMin: 0, yMax: Math.max(...R.map(r => r.target || 0), ...R.map(r => r.total), 1),
     yFmt: (v, t) => t ? nf(v) + 'km' : v + 'km', series, better: (a, b) => a - b,
     refs: R.map(r => [[0, 0], [S.days, r.target || S.target / R.length], r.col]).filter((rf, i, a) => a.findIndex(z => z[1][1] === rf[1][1]) === i).map(rf => [rf[0], rf[1], 'var(--soft)']) });

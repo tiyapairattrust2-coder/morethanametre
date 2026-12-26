@@ -66,8 +66,9 @@ function render(D) {
   const R = D.rowers.map((r, i) => {
     const km = log.map(d => +d.km?.[i] || 0);
     const min = log.map(d => +d.min?.[i] || 0);
-    const total = km.reduce((a, b) => a + b, 0);
-    return { ...r, i, km, min, total, best: Math.max(0, ...km), rowed: km.filter(x => x > 0).length };
+    const own = demo ? [] : (D.rows || []).filter(x => x.who === r.name && x.m > 0 && !x.day); // rows that aren't part of a logged day still count
+    const total = km.reduce((a, b) => a + b, 0) + own.reduce((a, x) => a + x.m / 1000, 0), extraMin = own.reduce((a, x) => a + (x.s || 0) / 60, 0);
+    return { ...r, i, km, min, extraMin, total, best: Math.max(0, ...km), rowed: km.filter(x => x > 0).length };
   });
   const rowTotal = R.reduce((a, r) => a + r.total, 0);
   const G = (D.guests || []).filter(g => g.name && +g.km > 0);
@@ -87,7 +88,7 @@ function render(D) {
     const two = n => String(n).padStart(2, '0');
     const tick = () => {
       const ms = t0 - Date.now();
-      if (ms <= 0) { lab.textContent = 'Day 1 is today'; return false; }
+      if (ms <= 0) { const n = Math.floor(-ms / 864e5) + 1; lab.textContent = n === 1 ? 'Day 1 is today' : `Day ${Math.min(n, S.days)} of ${S.days}`; return false; }
       const sec = Math.floor(ms / 1000), D = Math.floor(sec / 86400), H = Math.floor(sec / 3600) % 24, M = Math.floor(sec / 60) % 60, Sx = sec % 60;
       lab.innerHTML = `Day 1 starts in <span>${D ? D + (D === 1 ? ' day ' : ' days ') : ''}${two(H)}:${two(M)}:${two(Sx)}</span>`;
       return true;
@@ -102,6 +103,7 @@ function render(D) {
   boatTo(Math.min(1, total / S.target));
   $('pace').textContent = !left ? `We rowed ${km(total)}. Never again.`
     : done ? `${km(total)} rowed. ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left, so that’s ${km(left / Math.max(1, daysLeft))} a day between us.`
+    : total ? `${km(total)} rowed so far between us.`
     : `We all erg over Christmas, about ${Math.round(left / Math.max(1, daysLeft))}k a day.`;
   metres(total, S.target);
   const grow = (el, frac) => el && requestAnimationFrame(() => requestAnimationFrame(() => el.style.transform = `scaleX(${Math.min(1, Math.max(0, frac))})`));
@@ -128,9 +130,9 @@ function render(D) {
   const people = [...ranked.map((r, k) => ({ ...r, rank: rowTotal ? k + 1 : '' })), { ...D.cox, total: 0, cam: true }];
   people.forEach(r => {
     if (r.cam || !rowTotal) return;
-    const mins = r.min.reduce((a, b) => a + b, 0), minD = S.minDaily || 7, hit = r.km.filter(x => x >= minD).length;
+    const mins = r.min.reduce((a, b) => a + b, 0) + r.extraMin, minD = S.minDaily || 7, hit = r.km.filter(x => x >= minD).length;
     const split = mins && r.total ? ` Average split ${mmss(mins * 60 / (r.total * 2))}/500m.` : '';
-    r.st = `${r.total === top ? 'In the lead.' : `${f1(top - r.total)}km behind ${ranked[0].name}.`} Hit the ${minD}km minimum on ${hit} of ${done} days. Best day ${f1(r.best)}km.${split}`;
+    r.st = `${r.total === top ? 'In the lead.' : `${f1(top - r.total)}km behind ${ranked[0].name}.`}${done ? ` Hit the ${minD}km minimum on ${hit} of ${done} days. Best day ${f1(r.best)}km.` : ''}${split}`;
   });
   crew(people, (D.strip || []).filter(x => x.src), rowTotal);
   scatter((D.strip || []).filter(x => x.src));
