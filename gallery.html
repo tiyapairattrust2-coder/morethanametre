@@ -64,7 +64,7 @@ let items = [], shown = [], cur = 0, filter = 'all';
 fetch('data.json?v=' + Date.now()).then(r => r.json()).then(D => {
   items = (D.gallery || []).slice().reverse();
   const crew = (D.strip || []).filter(x => x.src).map((x, i) => ({ id: 's' + i, src: x.src, caption: x.alt }));
-  if (!items.length) $('intro').textContent = 'Session photos start on Day 1. Until then, this is what you’re sponsoring.';
+  if (!items.length) $('intro').textContent = 'This is who you’re sponsoring.';
   items = items.concat(crew); // session photos first, then the crew
   const jg = D.settings.justgiving;
   if (jg) document.querySelectorAll('.navd').forEach(a => { a.href = jg; a.target = '_blank'; a.rel = 'noopener'; });
