@@ -62,12 +62,69 @@
       "amount": 250,
       "short": "we play Krillion",
       "text": "We all play the daily Krillion on camera. Whoever finishes with the lowest score rows an extra 2km, and if two of us tie for lowest, we both do. Justin plays too, and if he comes last, he picks one of us to row it for him.",
-      "done": false,
+      "done": true,
       "link": ""
     },
     {
       "amount": 500,
       "text": "Justin rows 5k. This JOBLESS DUDE won't help us, it's up to you guys to make him help.",
+      "done": true,
+      "link": "",
+      "short": "Justin rows 5k"
+    },
+    {
+      "amount": 750,
+      "short": "we spin the dare wheel",
+      "text": "We spin the dare wheel. Every challenge idea you’ve sent us goes on a wheel, we spin it live on Instagram, and whoever it lands on has to do it.",
+      "done": false,
+      "link": ""
+    },
+    {
+      "amount": 1000,
+      "short": "we do a power hour",
+      "text": "Power hour. One hour, all four ergs going at once, flat out in relays. Every £10 donated during that hour adds 100m to Justin’s next row.",
+      "done": false,
+      "link": ""
+    },
+    {
+      "amount": 1250,
+      "short": "you pick our outfits",
+      "text": "You pick our outfits. Instagram poll, and whatever wins, all four of us wear it for a whole session.",
+      "done": false,
+      "link": ""
+    },
+    {
+      "amount": 1500,
+      "short": "Justin rows 10k",
+      "text": "Justin rows 10k. Double the 5k, because he still isn’t helping.",
+      "done": false,
+      "link": ""
+    },
+    {
+      "amount": 2000,
+      "short": "the erg never stops for 12 hours",
+      "text": "The erg never stops for 12 hours. We take it in turns so it’s always moving, and we film the whole thing.",
+      "done": false,
+      "link": ""
+    },
+    {
+      "amount": 2800,
+      "short": "one of us dyes their hair orange",
+      "text": "One of us dyes their hair orange. Whoever has rowed the least by the time we hit £2,800 dyes their hair orange, our colour.",
+      "done": false,
+      "link": ""
+    },
+    {
+      "amount": 3500,
+      "short": "we row 700km instead of 600",
+      "text": "We row 700km instead of 600. An extra 100km on top, because you got us here.",
+      "done": false,
+      "link": ""
+    },
+    {
+      "amount": 5000,
+      "short": "Justin rows a half marathon",
+      "text": "Justin rows a half marathon. 21.1km. If we get here he has no choice.",
       "done": false,
       "link": ""
     }
