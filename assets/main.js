@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf1 = new Intl.NumberFormat('en-GB', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const f1 = n => nf1.format(n);
-const gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
+const gbp = n => '£' + (n % 1 ? (+n).toFixed(2) : Math.round(n).toLocaleString('en-GB'));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 var boatTo = () => {};   // set by boat(); called once the distance is known
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;

@@ -75,7 +75,7 @@
     {
       "amount": 750,
       "short": "we spin the dare wheel",
-      "text": "We spin the dare wheel. Every challenge idea you’ve sent us goes on a wheel, we spin it live on Instagram, and whoever it lands on has to do it.",
+      "text": "We spin the dare wheel. Every dare costs £2.50 to put on the wheel, or goes on free if three people ask for it. We spin it live on Instagram, and whoever it lands on has to do it.",
       "done": false,
       "link": ""
     },
@@ -135,6 +135,11 @@
         "price": 45,
         "title": "Dress us",
         "text": "Choose what one of the four of us wears for a session."
+      },
+      {
+        "price": 2.5,
+        "title": "Put a dare on the wheel",
+        "text": "Write your dare in your donation message and it goes on the dare wheel. Can’t give? If three of you ask for the same dare, it goes on for free."
       }
     ],
     "log": []
