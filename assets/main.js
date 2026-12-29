@@ -83,6 +83,7 @@ function render(D) {
   const lab = $('dayLabel');
   if (done >= S.days) lab.textContent = 'Challenge complete. Thank you.';
   else if (done) lab.innerHTML = `Day ${done} of ${S.days} done <span>${f1(left / Math.max(1, daysLeft))}km a day to finish</span>`;
+  else if (S.showDay) lab.textContent = `Day ${Math.min(S.showDay, S.days)} of ${S.days}`; // held here until the next day is posted
   else if (S.start) {
     const [y, mo, d] = S.start.split('-').map(Number), t0 = Date.UTC(y, mo - 1, d);
     const two = n => String(n).padStart(2, '0');

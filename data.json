@@ -1,6 +1,7 @@
 {
   "settings": {
     "start": "2026-12-26",
+    "showDay": 3,
     "days": 15,
     "target": 600,
     "goal": 2800,
